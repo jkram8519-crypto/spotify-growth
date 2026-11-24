@@ -1,0 +1,76 @@
+{
+  "slug": "deposer-titre-sacem",
+  "titre": "Déposer un titre à la Sacem quand on est artiste indépendant",
+  "description": "Adhésion, preuve d'exploitation, déclaration en ligne, partage des parts : comment déposer ton titre à la Sacem avant sa sortie sur Spotify, étape par étape.",
+  "categorie": "GUIDE",
+  "date": "2026-11-24",
+  "temps": "8 min",
+  "motCle": "déposer un titre sacem",
+  "sections": [
+    { "type": "p", "text": "Tu as sorti ton titre sur Spotify, ou tu t'apprêtes à le faire, et quelqu'un t'a demandé : « Tu l'as déposé à la Sacem ? ». Beaucoup d'artistes indépendants repoussent cette étape parce qu'elle paraît administrative et floue. Elle est pourtant plus simple qu'on le croit. Ce guide t'explique à quoi sert la Sacem, qui peut adhérer, ce que ça coûte, et comment déclarer un titre en ligne sans te tromper sur le partage des parts." },
+
+    { "type": "h2", "text": "Distributeur et Sacem : deux droits différents" },
+    { "type": "p", "text": "Quand ton morceau est écouté, deux types de droits existent. D'un côté, les revenus de l'enregistrement : c'est ce que ton distributeur (DistroKid, TuneCore, CD Baby ou un autre) te reverse pour les écoutes de ton master. De l'autre, les droits d'auteur : ils rémunèrent ceux qui ont écrit les paroles et composé la musique. Ces droits d'auteur ne passent pas par ton distributeur. En France, c'est la Sacem qui les gère pour ses membres." },
+    { "type": "p", "text": "Concrètement, si tu écris et composes tes propres titres, tu portes deux casquettes : artiste-interprète et producteur de ton enregistrement d'un côté, auteur-compositeur de l'autre. Ne pas être membre de la Sacem ne t'empêche pas de sortir ta musique sur Spotify. En revanche, sans adhésion et sans déclaration de tes œuvres, la Sacem ne peut pas te reverser les droits d'auteur qui leur correspondent." },
+    { "type": "tip", "title": "Ne confonds pas dépôt et protection", "text": "Ton œuvre est protégée par le droit d'auteur dès sa création. Déclarer un titre à la Sacem sert surtout à ce que tes droits soient identifiés et répartis. Si tu veux seulement une preuve de date avant de partager une maquette, la Sacem propose un service gratuit appelé Musicstart, qui délivre un certificat servant de preuve d'antériorité. Il ne déclenche pas de répartition de droits." },
+
+    { "type": "h2", "text": "Qui peut adhérer et combien ça coûte" },
+    { "type": "p", "text": "D'après la page « Qui peut adhérer » de la Sacem, les conditions pour un auteur ou un compositeur sont simples : avoir créé au moins une œuvre, et justifier d'un début d'exploitation de l'une de tes œuvres. Pas besoin d'avoir un éditeur ni un label." },
+    { "type": "p", "text": "Pour prouver ce début d'exploitation, plusieurs justificatifs sont acceptés selon la façon dont ta musique est diffusée :" },
+    { "type": "list", "items": [
+      "Plateformes de streaming ou de téléchargement (Spotify, Deezer, Apple Music…) : une capture d'écran qui montre que ton titre est disponible.",
+      "Hébergeurs vidéo comme YouTube ou Facebook : une capture qui montre le nombre de vues, avec un minimum de 1 000 vues.",
+      "Concert, radio ou télévision : une attestation de diffusion publique.",
+      "Disque ou autre support physique : une copie de la jaquette."
+    ] },
+    { "type": "p", "text": "Côté coût, la Sacem indique un droit d'entrée de 100 € pour un auteur ou un compositeur, payé une seule fois lors de l'admission en ligne : 10 € correspondent à une part de capital social, 90 € à des frais d'adhésion. Vérifie le montant sur le site de la Sacem avant de payer : il peut évoluer." },
+    { "type": "p", "text": "Un point à connaître avant de te lancer : en adhérant, tu t'engages à déclarer toutes tes œuvres à la Sacem, pas seulement celles de ton choix." },
+
+    { "type": "h2", "text": "Adhérer en ligne, étape par étape" },
+    { "type": "list", "ordered": true, "items": [
+      "Sors ou prépare ta première sortie, puis fais la capture d'écran qui prouve que ton titre est disponible (ta page artiste Spotify suffit souvent, si le titre y apparaît).",
+      "Rends-toi sur l'espace créateurs et éditeurs de la Sacem et choisis la demande d'admission qui correspond à ton profil (auteur, compositeur, ou les deux).",
+      "Remplis le formulaire avec ton identité, tes coordonnées bancaires et ton pseudonyme d'artiste si tu en utilises un.",
+      "Joins ton justificatif d'exploitation et règle le droit d'entrée.",
+      "Une fois ton adhésion validée, tu as accès à ton espace membre : c'est là que tu déclareras tes œuvres."
+    ] },
+    { "type": "tip", "title": "Si tu es mineur", "text": "La Sacem prévoit un formulaire d'admission séparé pour les créateurs mineurs. Renseigne-toi sur son site avant de commencer la démarche classique." },
+
+    { "type": "h2", "text": "Déclarer un titre en ligne" },
+    { "type": "p", "text": "Une fois membre, chaque nouveau titre doit être déclaré. Pour une œuvre non éditée, c'est-à-dire sans éditeur musical, ce qui est le cas de la plupart des artistes indépendants, la Sacem indique que la déclaration se fait obligatoirement en ligne, depuis ton espace membre, dans « Mon tableau de bord », rubrique « Déclarer une œuvre en ligne »." },
+    { "type": "p", "text": "Prépare ces éléments avant de commencer, tu iras beaucoup plus vite :" },
+    { "type": "list", "items": [
+      "Le titre exact de l'œuvre, écrit comme il apparaîtra sur Spotify.",
+      "Sa durée, qui est une information obligatoire.",
+      "Les paroles complètes si c'est une chanson.",
+      "Un enregistrement du morceau (fichier audio) ou la partition.",
+      "La liste de tous les auteurs et compositeurs, avec leur rôle et leur part.",
+      "Le code ISWC si l'œuvre en a déjà un. Ce champ est facultatif : ne l'invente pas, et ne le confonds pas avec l'ISRC que te donne ton distributeur, qui identifie l'enregistrement et non l'œuvre."
+    ] },
+    { "type": "p", "text": "Certaines œuvres ne se déclarent pas en ligne : les arrangements, les adaptations, les œuvres reprenant le domaine public ou les parodies, par exemple, passent par un formulaire spécifique. Si ton titre reprend un passage d'une autre œuvre (un sample, une mélodie existante), il t'appartient d'obtenir l'autorisation de ses ayants droit avant de le déclarer." },
+
+    { "type": "h2", "text": "Le partage des parts : là où ça coince souvent" },
+    { "type": "p", "text": "Si tu as écrit et composé seul ton titre, c'est simple : toutes les parts sont pour toi. Mais dès qu'un beatmaker, un co-auteur ou un toplineur a participé, il faut vous mettre d'accord sur la répartition avant de déclarer. Dans le bulletin de la Sacem, chacun indique son rôle (auteur, compositeur, éditeur) et le total des parts de tous les participants doit être strictement égal à 100 %. Le bulletin doit être validé par tous les ayants droit." },
+    { "type": "p", "text": "Le conseil le plus utile : règle ce partage par écrit dès la session studio, même par un simple message que tout le monde confirme. C'est beaucoup plus facile à ce moment-là que six mois après la sortie. Pense aussi à vérifier que tes collaborateurs sont eux-mêmes membres de la Sacem ou d'une société équivalente dans leur pays, sinon leurs parts ne pourront pas leur être reversées." },
+    { "type": "tip", "title": "Un beat acheté en ligne", "text": "Si tu as acheté un beat sous licence, relis le contrat : il précise souvent la part d'édition que le compositeur conserve et sous quel nom il est déclaré. En cas de doute, demande au beatmaker comment il souhaite être crédité avant de remplir ta déclaration." },
+
+    { "type": "h2", "text": "Quand déclarer par rapport à ta sortie Spotify" },
+    { "type": "p", "text": "La Sacem recommande de déclarer ton œuvre dès que le titre est définitif, que tous les participants sont identifiés et que le partage des droits est finalisé, et ce le plus tôt possible avant la première écoute ou diffusion. Elle ne fixe pas de délai précis en jours. L'idéal est donc de le faire en même temps que tu envoies ton titre à ton distributeur, soit plusieurs semaines avant la date de sortie." },
+    { "type": "p", "text": "Pour ta toute première sortie, l'ordre est un peu différent : tu as besoin d'une preuve d'exploitation pour adhérer, donc tu adhères souvent juste après la sortie, puis tu déclares ce premier titre dans la foulée. Pour toutes les sorties suivantes, la déclaration fait partie de ta préparation, au même titre que le pitch éditorial Spotify ou la pochette." },
+    { "type": "list", "items": [
+      "Environ 4 semaines avant la sortie : titre envoyé au distributeur, partage des parts confirmé par écrit, déclaration Sacem faite.",
+      "Dès que le titre apparaît dans Spotify for Artists : pitch éditorial, au plus tard 7 jours avant la sortie.",
+      "Jour de sortie : vérifie que les crédits affichés sur Spotify correspondent bien à ta déclaration."
+    ] },
+    { "type": "cta", "text": "Le plan de sortie gratuit de Spotlift place ces étapes sur un calendrier daté à partir de ton jour de sortie, et t'envoie un rappel par email quand une échéance approche. Tu n'as plus à tout garder en tête." },
+
+    { "type": "h2", "text": "En résumé" },
+    { "type": "p", "text": "Ton distributeur te paie pour l'enregistrement, la Sacem pour l'écriture et la composition. Pour adhérer, il te faut au moins une œuvre et une preuve qu'elle est diffusée, par exemple une capture de ta page Spotify, plus un droit d'entrée de 100 € à vérifier sur le site de la Sacem. Ensuite, chaque titre se déclare en ligne depuis ton espace membre, avec sa durée, ses paroles, un enregistrement et un partage des parts qui fait 100 %. Fais-le avant la sortie, et mets-toi d'accord avec tes collaborateurs dès le studio." }
+  ],
+  "sources": [
+    { "titre": "Sacem : qui peut adhérer (conditions, justificatifs, droit d'entrée)", "url": "https://www.sacem.lu/fr/createurs-de-musique/qui-peut-adherer" },
+    { "titre": "Sacem : déclarer vos œuvres (Musicstart, déclaration en ligne, formulaires)", "url": "https://www.sacem.lu/fr/createurs-de-musique/declarations" },
+    { "titre": "Sacem : pourquoi adhérer et comment fonctionne la répartition", "url": "https://www.sacem.lu/fr/createurs-de-musique/pourquoi-adherer-repartition" },
+    { "titre": "Sacem : comment déposer une œuvre (guide et bulletins de dépôt)", "url": "https://www.sacem.lu/media/379ebfd1-1a37-4d1f-9132-1be74e68c286/comment-deposer-une-oeuvre-a-la-sacem-2019.pdf" }
+  ]
+}

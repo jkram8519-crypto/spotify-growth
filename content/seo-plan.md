@@ -15,10 +15,11 @@ Règle : un article = une question précise qu'un artiste tape dans Google, avec
 | 2026-11-14 | pitch-editorial-spotify-date-limite | pitch éditorial spotify date limite |
 | 2026-11-15 | groover-prix-avis-alternatives | groover prix avis (comparatif) |
 | 2026-11-17 | choisir-distributeur-musique | choisir distributeur musique (guide de critères, sans prix de concurrents) |
+| 2026-11-24 | deposer-titre-sacem | déposer un titre sacem |
 
 ## À écrire (prendre le premier non publié, ou un sujet plus porteur trouvé en recherche)
 
-1. Comment déposer un titre à la SACEM quand on est artiste indépendant — « déposer un titre sacem »
+1. ~~Comment déposer un titre à la SACEM quand on est artiste indépendant — « déposer un titre sacem »~~ ✅ publié le 2026-11-24 (sources : pages officielles Sacem sur sacem.lu ; sacem.fr non indexé par la recherche ce jour-là)
 2. ~~Choisir un distributeur de musique en 2026 : critères pour bien comparer (sans classement payé) — « choisir distributeur musique »~~ ✅ publié le 2026-11-17
 3. Release Radar : comment y apparaître chez tes abonnés — « release radar spotify artiste »
 4. Pré-enregistrement (pre-save) : à quoi ça sert et comment le mettre en place — « pre save spotify »
