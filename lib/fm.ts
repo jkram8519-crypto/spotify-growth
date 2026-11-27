@@ -2,6 +2,9 @@
 // Les artistes proposent un titre (extrait + pochette), Kevin choisit les titres de la semaine,
 // enregistre la présentation avec sa voix, et chaque artiste retenu reçoit sa vidéo à partager.
 
+// Le jeu de J.K. RAM, dont la radio SPOTLIFT FM diffuse les titres retenus (ajoutés à la main par Kevin).
+export const PIX_BIT_URL = 'https://jkram.itch.io/pix-bit-neon-bay';
+
 export const FM_BUCKET = 'fm';
 
 export const FM_LIMITS = {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import FmCta from './FmCta';
+import { PIX_BIT_URL } from '@/lib/fm';
 
 export const metadata: Metadata = {
   title: 'Spotlift FM : l\'émission des sorties indé francophones | Spotlift',
@@ -19,8 +20,8 @@ export const metadata: Metadata = {
 const STEPS = [
   ['1', 'Tu proposes ton titre', 'Ton extrait de 30 secondes, ta pochette et deux phrases sur ton morceau. Ça prend 3 minutes, depuis ton compte Spotlift gratuit.'],
   ['2', 'J\'écoute toutes les candidatures', 'Chaque semaine, je choisis 5 à 8 titres sortis récemment ou qui sortent bientôt. J\'écoute tout moi-même, sans algorithme.'],
-  ['3', 'Je te présente avec ma voix', 'Une présentation de quelques secondes, ton extrait et ta pochette : ton passage dans l\'émission devient une vidéo verticale de 30 secondes.'],
-  ['4', 'Tu reçois ta vidéo à partager', 'Tu la reçois par email, prête pour TikTok, Instagram et YouTube Shorts. Ton titre passe aussi sur la radio SPOTLIFT FM du jeu PIX & BIT.'],
+  ['3', 'Je te présente avec ma voix', 'Une présentation de quelques secondes, ton extrait et ta pochette : ton passage dans l\'émission devient une vidéo verticale de 40 secondes à 1 minute.'],
+  ['4', 'Tu reçois ta vidéo à partager', 'Tu la reçois par email, prête pour TikTok, Instagram et YouTube Shorts. Ton titre peut aussi passer sur la radio SPOTLIFT FM du jeu PIX & BIT.'],
 ];
 
 const FAQ = [
@@ -60,9 +61,9 @@ export default function SpotliftFmPage() {
         <h2 style={{ fontSize: '24px', margin: '56px 0 16px 0' }}>Ce que tu y gagnes, concrètement</h2>
         <ul style={{ color: '#ccc', lineHeight: 1.9, fontSize: '15px', paddingLeft: '20px', margin: 0 }}>
           <li>Une présentation de ton titre, avec ma voix, dans l&apos;émission du vendredi.</li>
-          <li>Une vidéo verticale de 30 secondes de ton passage, envoyée par email, à poster sur TikTok, Instagram ou YouTube Shorts.</li>
+          <li>Une vidéo verticale de ton passage (40 secondes à 1 minute), envoyée par email, à poster sur TikTok, Instagram ou YouTube Shorts.</li>
           <li>Ton titre dans la compilation de la semaine, publiée sur les comptes de Spotlift.</li>
-          <li>Ton titre sur la radio SPOTLIFT FM du jeu PIX &amp; BIT, à sa prochaine mise à jour.</li>
+          <li>Ton titre sur la radio SPOTLIFT FM du jeu <a href={PIX_BIT_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#c38be0' }}>PIX &amp; BIT : Neon Bay</a>, si tu m&apos;envoies le morceau complet : je l&apos;ajoute à la prochaine mise à jour.</li>
           <li>Un compte Spotlift avec ton plan de sortie gratuit, si tu veux l&apos;utiliser.</li>
         </ul>
         <p style={{ color: '#999', fontSize: '14px', lineHeight: 1.6, margin: '14px 0 0 0' }}>

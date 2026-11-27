@@ -200,7 +200,7 @@ export default function SpotliftFM() {
     <div style={{ maxWidth: '640px' }}>
       <h1 style={{ fontSize: '28px', fontWeight: 'bold', marginBottom: '8px' }}>📻 Spotlift FM</h1>
       <p style={{ color: '#bbb', lineHeight: 1.6, marginBottom: '20px' }}>
-        L&apos;émission des sorties indé francophones. Chaque semaine, je choisis 5 à 8 titres et je les présente avec ma voix. Si ton titre est retenu, tu reçois une vidéo de 30 secondes à partager sur tes réseaux, et ton titre passe sur la radio du jeu PIX &amp; BIT. C&apos;est gratuit.
+        L&apos;émission des sorties indé francophones. Chaque semaine, je choisis 5 à 8 titres et je les présente avec ma voix. Si ton titre est retenu, tu reçois une vidéo à partager sur tes réseaux, et ton titre peut passer sur la radio du jeu PIX &amp; BIT. C&apos;est gratuit.
       </p>
 
       {sent && (

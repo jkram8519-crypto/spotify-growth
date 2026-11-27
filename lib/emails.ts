@@ -1,6 +1,8 @@
 // Emails du parcours d'essai, écrits comme des messages perso du fondateur :
 // texte court, une seule action, et une vraie invitation à répondre.
 
+import { PIX_BIT_URL } from './fm';
+
 const FROM = 'Spotlift <contact@getspotlift.com>';
 const REPLY_TO = 'contact.spotlift@gmail.com';
 
@@ -198,7 +200,7 @@ export function sendFmReceived(email: string, name: string | null | undefined, t
     paragraphs: [
       hello(esc(prenom)),
       `Merci d'avoir proposé « ${esc(track)} » à Spotlift FM, l'émission des sorties indé francophones.`,
-      'Chaque semaine, j\'écoute toutes les candidatures et je choisis 5 à 8 titres. Si le tien est retenu, je le présente avec ma voix dans l\'émission, il passe sur la radio du jeu PIX & BIT, et tu reçois ta vidéo à partager sur tes réseaux.',
+      'Chaque semaine, j\'écoute toutes les candidatures et je choisis 5 à 8 titres. Si le tien est retenu, je le présente avec ma voix dans l\'émission et tu reçois ta vidéo à partager sur tes réseaux. Il peut aussi passer sur la radio du jeu PIX & BIT.',
       'Tu peux suivre l\'état de ta candidature dans ton tableau de bord, rubrique Spotlift FM.',
     ],
     cta: { label: 'Voir ma candidature', url: 'https://getspotlift.com/dashboard' },
@@ -214,11 +216,13 @@ export function sendFmVideo(email: string, name: string | null | undefined, trac
     paragraphs: [
       hello(esc(prenom)),
       `Bonne nouvelle : j'ai retenu « ${esc(track)} » pour Spotlift FM, la sélection du ${esc(showLabel)}.`,
-      'Je présente ton titre avec ma voix, et il passe sur la radio du jeu PIX & BIT.',
       'Ta vidéo est prête : un format vertical avec ma présentation, ton extrait et ta pochette. Tu peux la télécharger et la poster sur Instagram, TikTok ou YouTube Shorts. Je t\'ai aussi préparé un texte de publication à copier.',
     ],
     cta: { label: 'Voir et télécharger ma vidéo', url: pageUrl },
-    after: ['Tu veux retirer la vidéo ou ton extrait ? Réponds simplement à cet email, je m\'en occupe.'],
+    after: [
+      `Bonus : ton titre peut passer sur la radio SPOTLIFT FM de mon jeu <a href="${PIX_BIT_URL}" style="color:#9B59B6;">PIX & BIT : Neon Bay</a>. Si ça te dit, réponds à cet email avec ton morceau complet (MP3 ou WAV) : je l'ajoute à la prochaine mise à jour du jeu.`,
+      'Tu veux retirer la vidéo ou ton extrait ? Réponds simplement à cet email, je m\'en occupe.',
+    ],
   });
 }
 

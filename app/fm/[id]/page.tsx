@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { FM_BUCKET, fmShowLabel } from '@/lib/fm';
+import { FM_BUCKET, PIX_BIT_URL, fmShowLabel } from '@/lib/fm';
 import CopyCaption from './CopyCaption';
 
 // Page de l'artiste retenu dans Spotlift FM : sa vidéo à regarder, télécharger et publier.
@@ -76,6 +76,18 @@ export default async function FmVideoPage({ params }: { params: Promise<{ id: st
             <li>Le bon jour : le {show}, jour de la sélection.</li>
             <li>Mets le lien Spotify dans ta bio, ou en story avec un sticker lien.</li>
           </ul>
+        </div>
+
+        <div style={card}>
+          <p style={{ margin: '0 0 10px 0', fontWeight: 'bold' }}>🎮 Bonus : la radio du jeu PIX &amp; BIT</p>
+          <p style={{ margin: '0 0 12px 0', color: '#ccc', lineHeight: 1.6 }}>
+            Ton titre peut passer sur la radio SPOTLIFT FM de mon jeu PIX &amp; BIT : Neon Bay. Si ça te dit, réponds à l&apos;email de ta sélection
+            (ou écris à contact.spotlift@gmail.com) avec ton morceau complet en MP3 ou WAV : je l&apos;ajoute à la prochaine mise à jour du jeu.
+          </p>
+          <a href={PIX_BIT_URL} target="_blank" rel="noopener noreferrer"
+            style={{ color: '#fff', border: '1px solid #9B59B6', borderRadius: '20px', padding: '8px 16px', textDecoration: 'none', fontSize: '14px', display: 'inline-block' }}>
+            Voir le jeu →
+          </a>
         </div>
 
         <p style={{ color: '#888', fontSize: '13px', lineHeight: 1.6, margin: '0 0 26px 0' }}>
