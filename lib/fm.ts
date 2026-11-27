@@ -36,7 +36,7 @@ export const FM_STATUS_LABELS: Record<FmStatus, string> = {
 export const SPOTIFY_URL_RE = /^https:\/\/open\.spotify\.com\/(intl-[a-z]{2}\/)?(track|album)\/[A-Za-z0-9]{10,30}(\?.*)?$/;
 
 export const FM_VOICE_TYPES: Record<string, string> = {
-  'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav',
+  'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac',
 };
 
 // Vendredi de l'émission : aujourd'hui si on est vendredi, sinon le prochain vendredi (dates AAAA-MM-JJ).

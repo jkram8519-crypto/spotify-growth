@@ -77,11 +77,24 @@ function Recorder({ sub, onSaved }: { sub: Sub; onSaved: (url: string) => void }
         });
       }, 1000);
     } catch {
-      setError('Micro inaccessible. Autorise le micro pour ce site dans ton navigateur, puis réessaie.');
+      setError('Micro inaccessible. Dans l\'application Claude, le micro n\'est pas disponible : ouvre cette page dans Chrome, Edge ou Safari, ou utilise « Importer un enregistrement » avec un fichier du Dictaphone.');
     }
   }
 
   function stop() { if (recRef.current?.state === 'recording') recRef.current.stop(); }
+
+  // Solution de secours : un fichier enregistré ailleurs (Dictaphone du téléphone, autre logiciel).
+  function importFile(file: File | undefined) {
+    setError('');
+    if (!file) return;
+    const type = file.type || (file.name.endsWith('.m4a') ? 'audio/mp4' : '');
+    if (!/^audio\/(webm|ogg|mp4|mpeg|wav|x-wav|x-m4a|aac)$/.test(type)) { setError('Format non pris en charge : utilise un fichier M4A, MP3, WAV ou WebM.'); return; }
+    if (file.size > 10 * 1024 * 1024) { setError('Fichier trop lourd (10 Mo maximum).'); return; }
+    const normalized = type === 'audio/x-m4a' || type === 'audio/aac' ? 'audio/mp4' : type;
+    blobRef.current = new Blob([file], { type: normalized });
+    setPreview(URL.createObjectURL(file));
+    setState('review');
+  }
 
   async function save() {
     const blob = blobRef.current;
@@ -107,9 +120,15 @@ function Recorder({ sub, onSaved }: { sub: Sub; onSaved: (url: string) => void }
   return (
     <div style={{ marginTop: '10px' }}>
       {state === 'idle' && (
-        <button onClick={start} disabled={!sub.script} style={{ ...btn('#c0392b'), opacity: sub.script ? 1 : 0.5 }}>
-          🎙️ {sub.voice_url ? 'Réenregistrer' : 'Enregistrer ma voix'}
-        </button>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button onClick={start} disabled={!sub.script} style={{ ...btn('#c0392b'), opacity: sub.script ? 1 : 0.5 }}>
+            🎙️ {sub.voice_url ? 'Réenregistrer' : 'Enregistrer ma voix'}
+          </button>
+          <label style={{ ...btn('#444'), display: 'inline-block', opacity: sub.script ? 1 : 0.5 }}>
+            📁 Importer un enregistrement
+            <input type="file" accept="audio/*,.m4a,.mp3,.wav,.webm" disabled={!sub.script} onChange={e => { importFile(e.target.files?.[0]); e.target.value = ''; }} style={{ display: 'none' }} />
+          </label>
+        </div>
       )}
       {state === 'recording' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
