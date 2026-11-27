@@ -6,23 +6,25 @@ import { FM_BUCKET, FM_STATUS_LABELS, FmStatus } from '@/lib/fm';
 
 // Page de Kevin pour préparer l'émission du vendredi :
 // 1. retenir les titres de la semaine, 2. relire la présentation écrite par l'IA,
-// 3. l'enregistrer avec sa voix, directement dans le navigateur.
+// 3. l'enregistrer avec sa voix, directement dans le navigateur,
+// 4. fabriquer la vidéo et l'envoyer à l'artiste.
 
 type Sub = {
   id: string; artist_name: string; track_name: string; release_date: string; genre: string | null;
   description: string; city: string | null; spotify_url: string | null; status: FmStatus; week: string | null;
   script: string | null; created_at: string; excerpt_url: string | null; cover_url: string | null; voice_url: string | null;
+  video_url: string | null; sent_at: string | null;
 };
 
 const MAX_RECORD_SECONDS = 25;
 const frDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 const addDays = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
-async function api(method: 'GET' | 'POST', body?: Record<string, unknown>) {
+async function api(method: 'GET' | 'POST', body?: Record<string, unknown>, url = '/api/fm/admin') {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) { window.location.href = '/login'; throw new Error('Connexion requise'); }
-  const res = await fetch('/api/fm/admin', {
+  const res = await fetch(url, {
     method,
     headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
@@ -174,7 +176,20 @@ export default function FmAdminPage() {
       if (action === 'unselect') patch(id, { status: 'pending', week: null });
       if (action === 'script' && r.script) patch(id, { script: r.script });
       if (action === 'deleteVoice') patch(id, { voice_url: null });
+      if (action === 'send') patch(id, { status: 'published', sent_at: r.sent_at });
       if (r.error) setError(r.error);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erreur, réessaie.');
+    }
+    setBusy('');
+  }
+
+  async function renderVideo(s: Sub) {
+    setBusy(s.id + 'render');
+    setError('');
+    try {
+      const r = await api('POST', { id: s.id }, '/api/fm/admin/render');
+      patch(s.id, { video_url: r.video_url });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erreur, réessaie.');
     }
@@ -194,10 +209,12 @@ export default function FmAdminPage() {
   }
 
   const fridays = show ? [0, 7, 14, 21].map(n => addDays(show, n)) : [];
-  const thisShow = (subs || []).filter(s => s.status === 'selected' && s.week === show);
+  const thisShow = (subs || []).filter(s => (s.status === 'selected' || s.status === 'published') && s.week === show);
   const pending = (subs || []).filter(s => s.status === 'pending');
   const others = (subs || []).filter(s => !thisShow.includes(s) && !pending.includes(s));
   const voices = thisShow.filter(s => s.voice_url).length;
+  const videos = thisShow.filter(s => s.video_url).length;
+  const sentCount = thisShow.filter(s => s.status === 'published').length;
 
   const card = { background: '#0d0020', border: '1px solid #2d1040', borderRadius: '16px', padding: '16px', marginBottom: '14px' };
   const small = (bg: string, outline = false) => ({ background: outline ? 'transparent' : bg, color: '#fff', border: `1px solid ${bg}`, borderRadius: '20px', padding: '7px 14px', cursor: 'pointer', fontSize: '13px' });
@@ -239,10 +256,10 @@ export default function FmAdminPage() {
 
             <h2 style={{ fontSize: '19px', margin: '0 0 6px 0' }}>🎧 Au programme · {thisShow.length} titre{thisShow.length > 1 ? 's' : ''}</h2>
             <p style={{ color: '#aaa', fontSize: '14px', margin: '0 0 14px 0' }}>
-              {thisShow.length === 0 ? 'Retiens des titres dans la liste « En attente » ci-dessous (5 à 8 idéalement).' : `${voices}/${thisShow.length} voix enregistrées. Relis chaque texte, corrige-le si besoin, puis enregistre-le à voix haute.`}
+              {thisShow.length === 0 ? 'Retiens des titres dans la liste « En attente » ci-dessous (5 à 8 idéalement).' : `${voices}/${thisShow.length} voix · ${videos}/${thisShow.length} vidéos · ${sentCount}/${thisShow.length} envoyées. Relis chaque texte, enregistre-le, puis fabrique la vidéo et envoie-la à l'artiste.`}
             </p>
             {thisShow.map(s => (
-              <div key={s.id} style={{ ...card, border: s.voice_url ? '1px solid #1DB954' : '1px solid #9B59B6' }}>
+              <div key={s.id} style={{ ...card, border: s.status === 'published' ? '1px solid #1DB954' : '1px solid #9B59B6' }}>
                 {head(s)}
                 <p style={{ margin: '14px 0 6px 0', fontWeight: 'bold', fontSize: '14px' }}>Ton texte à lire</p>
                 <textarea key={s.script || 'vide'} defaultValue={s.script || ''} onBlur={e => saveScript(s, e.target.value)} maxLength={400}
@@ -266,6 +283,36 @@ export default function FmAdminPage() {
                   </div>
                 )}
                 <Recorder sub={s} onSaved={url => patch(s.id, { voice_url: url })} />
+
+                <div style={{ marginTop: '16px', borderTop: '1px solid #2d1040', paddingTop: '12px' }}>
+                  <p style={{ margin: '0 0 8px 0', fontWeight: 'bold', fontSize: '14px' }}>La vidéo</p>
+                  {s.video_url && (
+                    <video key={s.video_url} controls playsInline preload="metadata" src={s.video_url}
+                      style={{ width: '220px', aspectRatio: '9 / 16', borderRadius: '12px', display: 'block', marginBottom: '10px', background: '#12001f' }} />
+                  )}
+                  {!s.video_url && !s.voice_url && (
+                    <p style={{ margin: '0 0 8px 0', color: '#aaa', fontSize: '13px' }}>Sans ta voix, la vidéo ne contiendra que l&apos;extrait.</p>
+                  )}
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <button onClick={() => renderVideo(s)} disabled={!!busy} style={small('#9B59B6', !!s.video_url)}>
+                      {busy === s.id + 'render' ? 'Fabrication… (1 à 2 min)' : s.video_url ? '🔁 Refaire la vidéo' : '🎬 Fabriquer la vidéo'}
+                    </button>
+                    {s.video_url && (
+                      <a href={`${s.video_url}&download=spotlift-fm-${s.id.slice(0, 8)}.mp4`} style={{ ...small('#555', true), textDecoration: 'none' }}>⬇️ Télécharger</a>
+                    )}
+                    {s.video_url && s.status !== 'published' && (
+                      <button onClick={() => { if (window.confirm(`Envoyer la vidéo à ${s.artist_name} par email ?`)) act(s.id, 'send'); }} disabled={!!busy} style={small('#1DB954')}>
+                        {busy === s.id + 'send' ? 'Envoi…' : '✉️ Envoyer à l\'artiste'}
+                      </button>
+                    )}
+                  </div>
+                  {s.status === 'published' && (
+                    <p style={{ margin: '10px 0 0 0', color: '#1DB954', fontSize: '13px' }}>
+                      ✓ Envoyée à l&apos;artiste{s.sent_at ? ` le ${new Date(s.sent_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : ''} ·{' '}
+                      <a href={`/fm/${s.id}`} target="_blank" rel="noreferrer" style={{ color: '#7ee8ff' }}>voir sa page</a>
+                    </p>
+                  )}
+                </div>
               </div>
             ))}
 

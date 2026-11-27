@@ -3,11 +3,13 @@ import { createClient } from '@supabase/supabase-js';
 import { requireFmAdmin } from '@/lib/fm-admin';
 import { isClean } from '@/lib/moderation';
 import { todayParis } from '@/lib/release-plan';
-import { FM_BUCKET, FM_LIMITS, FM_VOICE_TYPES, fmScriptPrompt, nextFriday } from '@/lib/fm';
+import { FM_BUCKET, FM_LIMITS, FM_VOICE_TYPES, fmScriptPrompt, fmShowLabel, nextFriday } from '@/lib/fm';
+import { sendFmVideo } from '@/lib/emails';
 
 // Page de sélection Spotlift FM (réservée à l'admin) :
 // GET  : toutes les candidatures, avec des liens d'écoute valables 1 heure ;
-// POST : actions sur une candidature (retenir, refuser, écrire la présentation, enregistrer la voix).
+// POST : actions sur une candidature (retenir, refuser, écrire la présentation, enregistrer la voix,
+//        envoyer la vidéo à l'artiste). La vidéo elle-même est fabriquée par /api/fm/admin/render.
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 const SCRIPT_MAX = 400;
@@ -17,18 +19,19 @@ export async function GET(req: NextRequest) {
   if (auth instanceof NextResponse) return auth;
 
   const { data, error } = await admin.from('fm_submissions')
-    .select('id, artist_name, track_name, release_date, genre, description, city, spotify_url, excerpt_path, cover_path, voice_path, script, status, week, created_at')
+    .select('id, artist_name, track_name, release_date, genre, description, city, spotify_url, excerpt_path, cover_path, voice_path, video_path, script, status, week, sent_at, created_at')
     .order('created_at', { ascending: false }).limit(150);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const paths = (data || []).flatMap(s => [s.excerpt_path, s.cover_path, s.voice_path].filter(Boolean) as string[]);
+  const paths = (data || []).flatMap(s => [s.excerpt_path, s.cover_path, s.voice_path, s.video_path].filter(Boolean) as string[]);
   const signed = paths.length ? (await admin.storage.from(FM_BUCKET).createSignedUrls(paths, 3600)).data || [] : [];
   const urlOf = new Map(signed.map(s => [s.path, s.signedUrl]));
-  const submissions = (data || []).map(({ excerpt_path, cover_path, voice_path, ...s }) => ({
+  const submissions = (data || []).map(({ excerpt_path, cover_path, voice_path, video_path, ...s }) => ({
     ...s,
     excerpt_url: urlOf.get(excerpt_path) || null,
     cover_url: urlOf.get(cover_path) || null,
     voice_url: voice_path ? urlOf.get(voice_path) || null : null,
+    video_url: video_path ? urlOf.get(video_path) || null : null,
   }));
   return NextResponse.json({ submissions, nextShow: nextFriday(todayParis()) });
 }
@@ -123,6 +126,23 @@ export async function POST(req: NextRequest) {
       if (error) return NextResponse.json({ error: error.message }, { status: 500 });
       if (cur?.voice_path) await admin.storage.from(FM_BUCKET).remove([cur.voice_path]);
       return NextResponse.json({ success: true });
+    }
+    case 'send': {
+      const { data: s } = await admin.from('fm_submissions').select('user_id, track_name, week, video_path, status').eq('id', id).maybeSingle();
+      if (!s?.video_path || !s.week || !['selected', 'published'].includes(s.status)) {
+        return NextResponse.json({ error: 'Fabrique d\'abord la vidéo.' }, { status: 400 });
+      }
+      const { data: u } = await admin.auth.admin.getUserById(s.user_id);
+      const email = u?.user?.email;
+      if (!email) return NextResponse.json({ error: 'Cet artiste n\'a pas d\'adresse email.' }, { status: 400 });
+      const name = (u?.user?.user_metadata?.full_name || u?.user?.user_metadata?.name || '') as string;
+      // En préversion, le lien pointe vers la préversion (la page n'existe pas encore en ligne).
+      const site = process.env.VERCEL_ENV === 'production' ? 'https://getspotlift.com' : req.nextUrl.origin;
+      const ok = await sendFmVideo(email, name, s.track_name, fmShowLabel(s.week), `${site}/fm/${id}`);
+      if (!ok) return NextResponse.json({ error: 'L\'email n\'est pas parti. Réessaie.' }, { status: 502 });
+      const { error } = await admin.from('fm_submissions').update({ status: 'published', sent_at: now, updated_at: now }).eq('id', id);
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ success: true, sent_at: now });
     }
     default:
       return NextResponse.json({ error: 'Action inconnue.' }, { status: 400 });

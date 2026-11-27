@@ -206,6 +206,22 @@ export function sendFmReceived(email: string, name: string | null | undefined, t
   });
 }
 
+// Spotlift FM : le titre est retenu et la vidéo est prête
+export function sendFmVideo(email: string, name: string | null | undefined, track: string, showLabel: string, pageUrl: string) {
+  const prenom = firstName(name);
+  return send(email, {
+    subject: `Spotlift FM : « ${track} » est dans la sélection du ${showLabel}`,
+    paragraphs: [
+      hello(esc(prenom)),
+      `Bonne nouvelle : j'ai retenu « ${esc(track)} » pour Spotlift FM, la sélection du ${esc(showLabel)}.`,
+      'Je présente ton titre avec ma voix, et il passe sur la radio du jeu PIX & BIT.',
+      'Ta vidéo est prête : un format vertical avec ma présentation, ton extrait et ta pochette. Tu peux la télécharger et la poster sur Instagram, TikTok ou YouTube Shorts. Je t\'ai aussi préparé un texte de publication à copier.',
+    ],
+    cta: { label: 'Voir et télécharger ma vidéo', url: pageUrl },
+    after: ['Tu veux retirer la vidéo ou ton extrait ? Réponds simplement à cet email, je m\'en occupe.'],
+  });
+}
+
 // Spotlift FM : prévient Kevin qu'une candidature est arrivée
 export function sendFmAdminNotice(artist: string, track: string, releaseDate: string, genre: string, description: string) {
   return send('contact.spotlift@gmail.com', {

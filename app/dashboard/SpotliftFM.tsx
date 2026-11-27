@@ -216,6 +216,7 @@ export default function SpotliftFM() {
           {subs.map(s => (
             <p key={s.id} style={{ margin: '6px 0', color: '#ccc', fontSize: '14px' }}>
               « {s.track_name} » · <span style={{ color: s.status === 'declined' ? '#999' : '#c38be0' }}>{FM_STATUS_LABELS[s.status]}</span>
+              {s.status === 'published' && <> · <a href={`/fm/${s.id}`} style={{ color: '#1DB954', fontWeight: 'bold' }}>▶️ Ma vidéo</a></>}
             </p>
           ))}
         </div>

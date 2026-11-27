@@ -29,7 +29,7 @@ export type FmStatus = 'pending' | 'selected' | 'published' | 'declined';
 export const FM_STATUS_LABELS: Record<FmStatus, string> = {
   pending: 'En attente de sélection',
   selected: 'Retenu pour l\'émission',
-  published: 'Diffusé dans l\'émission',
+  published: 'Retenu, ta vidéo est prête',
   declined: 'Pas retenu cette fois',
 };
 
@@ -45,6 +45,11 @@ export function nextFriday(todayIso: string): string {
   const delta = (5 - d.getUTCDay() + 7) % 7;
   d.setUTCDate(d.getUTCDate() + delta);
   return d.toISOString().slice(0, 10);
+}
+
+// « vendredi 4 décembre » : libellé d'une émission, pour la vidéo, l'email et la page de l'artiste.
+export function fmShowLabel(week: string): string {
+  return new Date(week + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 }
 
 export function fmScriptPrompt(s: { artist: string; track: string; genre: string | null; city: string | null; description: string; releaseDate: string; showDate: string }): string {
