@@ -173,6 +173,7 @@ export default function FmAdminPage() {
       if (action === 'decline') patch(id, { status: 'declined', week: null });
       if (action === 'unselect') patch(id, { status: 'pending', week: null });
       if (action === 'script' && r.script) patch(id, { script: r.script });
+      if (action === 'deleteVoice') patch(id, { voice_url: null });
       if (r.error) setError(r.error);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erreur, réessaie.');
@@ -258,6 +259,10 @@ export default function FmAdminPage() {
                   <div style={{ marginTop: '12px' }}>
                     <p style={{ margin: '0 0 4px 0', color: '#1DB954', fontSize: '13px', fontWeight: 'bold' }}>✓ Ta voix est enregistrée</p>
                     <audio controls preload="none" src={s.voice_url} style={{ width: '100%' }} />
+                    <button onClick={() => { if (window.confirm('Supprimer cet enregistrement ? Tu pourras en refaire un.')) act(s.id, 'deleteVoice'); }} disabled={!!busy}
+                      style={{ ...small('#c0392b', true), marginTop: '6px' }}>
+                      {busy === s.id + 'deleteVoice' ? 'Suppression…' : '🗑️ Supprimer cette voix'}
+                    </button>
                   </div>
                 )}
                 <Recorder sub={s} onSaved={url => patch(s.id, { voice_url: url })} />

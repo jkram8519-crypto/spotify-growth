@@ -117,6 +117,13 @@ export async function POST(req: NextRequest) {
       const { data: signed } = await admin.storage.from(FM_BUCKET).createSignedUrl(path, 3600);
       return NextResponse.json({ success: true, voice_url: signed?.signedUrl || null });
     }
+    case 'deleteVoice': {
+      const { data: cur } = await admin.from('fm_submissions').select('voice_path').eq('id', id).maybeSingle();
+      const { error } = await admin.from('fm_submissions').update({ voice_path: null, updated_at: now }).eq('id', id);
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (cur?.voice_path) await admin.storage.from(FM_BUCKET).remove([cur.voice_path]);
+      return NextResponse.json({ success: true });
+    }
     default:
       return NextResponse.json({ error: 'Action inconnue.' }, { status: 400 });
   }
