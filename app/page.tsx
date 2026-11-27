@@ -216,32 +216,55 @@ export default function LandingPage() {
           </a>
         </div>
       </section>
-      <section style={{padding:'70px 40px',background:'#0d0020'}}>
-        <h2 style={{textAlign:'center',fontSize:'32px',fontWeight:'bold',marginBottom:'10px'}}>Ce qu&apos;on te promet vraiment</h2>
-        <p style={{textAlign:'center',color:'#aaa',maxWidth:'600px',margin:'0 auto 40px',fontSize:'15px'}}>Aucun outil ne peut te rendre viral. On te le dit clairement plutôt que de te le vendre.</p>
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(280px, 1fr))',gap:'20px',maxWidth:'900px',margin:'0 auto'}}>
-          <div style={{background:'#1a0030',padding:'25px',borderRadius:'16px',border:'1px solid #e74c3c'}}>
-            <p style={{color:'#e74c3c',fontWeight:'bold',fontSize:'16px',marginBottom:'15px'}}>❌ Ce qu&apos;on ne te promet pas</p>
-            <ul style={{color:'#aaa',fontSize:'14px',lineHeight:'2',paddingLeft:'20px',margin:0}}>
-              <li>Des milliers de streams garantis</li>
-              <li>&quot;Percer&quot; l&apos;algorithme Spotify</li>
-              <li>Une visibilité instantanée</li>
+      <section style={{padding:'70px 24px',background:'#0d0020'}}>
+        <h2 style={{textAlign:'center',fontSize:'32px',fontWeight:'bold',marginBottom:'10px'}}>Ce que Spotlift t&apos;apporte vraiment</h2>
+        <p style={{textAlign:'center',color:'#aaa',maxWidth:'640px',margin:'0 auto 36px',fontSize:'15px',lineHeight:1.6}}>Aucun outil ne peut te rendre viral. Voilà précisément ce que tu y gagnes, et ce que Spotlift ne fait pas.</p>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(260px, 1fr))',gap:'18px',maxWidth:'980px',margin:'0 auto 22px'}}>
+          {[
+            ['🗓️','Ne rater aucune étape de ta sortie','Un plan daté selon ta date de sortie, et un email les jours où il y a quelque chose à faire : envoi au distributeur, pitch Spotify (au moins 7 jours avant), annonce, jour J, bilan. Gratuit.'],
+            ['✨','Gagner du temps sur le contenu','À chaque étape clé, des textes prêts à copier : ton pitch, tes posts, des idées de vidéos de 15 secondes, tes messages aux curateurs. Le pitch est gratuit, le reste est dans Pro.'],
+            ['📻','Une vitrine chaque semaine','Avec Spotlift FM, tu peux proposer ton titre gratuitement. S\'il est retenu, je le présente avec ma voix et tu reçois une vidéo de ton passage à poster sur tes réseaux.'],
+          ].map(([e,t,d]) => (
+            <div key={t} style={{background:'#1a0030',padding:'24px',borderRadius:'16px',border:'1px solid #1DB954'}}>
+              <p style={{fontSize:'30px',margin:'0 0 10px 0'}}>{e}</p>
+              <p style={{color:'#fff',fontWeight:'bold',fontSize:'16px',margin:'0 0 8px 0'}}>{t}</p>
+              <p style={{color:'#bbb',fontSize:'14px',lineHeight:1.6,margin:0}}>{d}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))',gap:'18px',maxWidth:'980px',margin:'0 auto'}}>
+          <div style={{background:'#1a0030',padding:'24px',borderRadius:'16px',border:'1px solid #e74c3c'}}>
+            <p style={{color:'#e74c3c',fontWeight:'bold',fontSize:'16px',margin:'0 0 12px 0'}}>❌ Ce que Spotlift ne fait pas</p>
+            <ul style={{color:'#bbb',fontSize:'14px',lineHeight:1.8,paddingLeft:'20px',margin:0}}>
+              <li>Vendre des écoutes ou des places en playlist (c&apos;est interdit par Spotify et ça peut faire retirer ton titre)</li>
+              <li>Contacter les curateurs à ta place</li>
+              <li>Te garantir des streams, des abonnés ou un passage en playlist officielle</li>
+              <li>Remplacer ta musique ou ta présence sur les réseaux : c&apos;est toi qui publies</li>
             </ul>
           </div>
-          <div style={{background:'#1a0030',padding:'25px',borderRadius:'16px',border:'1px solid #1DB954'}}>
-            <p style={{color:'#1DB954',fontWeight:'bold',fontSize:'16px',marginBottom:'15px'}}>✅ Ce qu&apos;on fait vraiment</p>
-            <ul style={{color:'#aaa',fontSize:'14px',lineHeight:'2',paddingLeft:'20px',margin:0}}>
-              <li>On te protège des fausses playlists et arnaques anti-artiste</li>
-              <li>On t&apos;aide à ne pas gâcher les opportunités que tu as déjà</li>
-              <li>On te libère du temps pour le remettre dans ta musique</li>
+          <div style={{background:'#1a0030',padding:'24px',borderRadius:'16px',border:'1px solid #9B59B6'}}>
+            <p style={{color:'#c38be0',fontWeight:'bold',fontSize:'16px',margin:'0 0 12px 0'}}>🎯 Pour qui c&apos;est utile</p>
+            <ul style={{color:'#bbb',fontSize:'14px',lineHeight:1.8,paddingLeft:'20px',margin:0}}>
+              <li><b style={{color:'#fff'}}>Utile</b> si tu sors tes premiers titres, seul, et que tu veux une méthode claire en français sans y passer tes soirées.</li>
+              <li><b style={{color:'#fff'}}>Moins utile</b> si tu as déjà un label, un manager ou une routine de sortie bien rodée.</li>
+              <li>Les bonnes pratiques d&apos;une sortie ne sont pas secrètes : Spotlift les met dans le bon ordre, avec tes dates, et te rappelle quoi faire au bon moment.</li>
             </ul>
           </div>
+        </div>
+        <div style={{maxWidth:'980px',margin:'18px auto 0',background:'#14002a',padding:'24px',borderRadius:'16px',border:'1px solid #2d1040'}}>
+          <p style={{color:'#fff',fontWeight:'bold',fontSize:'16px',margin:'0 0 12px 0'}}>📝 Dans quoi tu t&apos;engages en créant un compte</p>
+          <ul style={{color:'#bbb',fontSize:'14px',lineHeight:1.8,paddingLeft:'20px',margin:0}}>
+            <li><b style={{color:'#fff'}}>Compte gratuit, sans carte bancaire.</b> Tu as 3 jours d&apos;essai Pro offerts. Ils s&apos;arrêtent tout seuls : tu repasses en gratuit sans rien payer.</li>
+            <li><b style={{color:'#fff'}}>Pro, seulement si tu le choisis :</b> 9,99 €/mois, ou 7,99 €/mois en annuel (95,88 € par an). Sans engagement, résiliable en 1 clic depuis ton profil. L&apos;arrêt prend effet à la fin de la période déjà payée.</li>
+            <li><b style={{color:'#fff'}}>Des emails utiles :</b> quelques messages pour bien démarrer, et les rappels de ton plan de sortie, que tu peux couper dans ton plan.</li>
+            <li><b style={{color:'#fff'}}>Tes données :</b> ton email et ce que tu saisis. Elles ne sont jamais vendues. Tu peux supprimer ton compte quand tu veux, depuis la page « Supprimer mon compte ».</li>
+          </ul>
         </div>
       </section>
 
 
       <section id="features" style={{padding:'80px 40px'}}>
-        <h2 style={{textAlign:'center',fontSize:'36px',fontWeight:'bold',marginBottom:'20px'}}>Un plan, et 11 outils pour le suivre</h2>
+        <h2 style={{textAlign:'center',fontSize:'36px',fontWeight:'bold',marginBottom:'20px'}}>Un plan, et des outils pour le suivre</h2>
         <p style={{textAlign:'center',color:'#aaa',marginBottom:'40px',fontSize:'16px'}}>Le plan te dit quoi faire. Les outils t&apos;aident à le faire.</p>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(280px, 1fr))',gap:'20px',maxWidth:'1100px',margin:'0 auto'}}>
           {[

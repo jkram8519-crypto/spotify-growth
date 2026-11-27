@@ -279,7 +279,7 @@ export default function SpotliftFM() {
 
           <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', color: '#ccc', fontSize: '14px', lineHeight: 1.5, margin: '6px 0 18px 0', cursor: 'pointer' }}>
             <input type="checkbox" checked={rights} onChange={e => setRights(e.target.checked)} style={{ marginTop: '4px' }} />
-            <span>Je suis l&apos;auteur de ce titre ou j&apos;en détiens les droits, ainsi que de la pochette. J&apos;autorise Spotlift à diffuser l&apos;extrait, la pochette et mon nom d&apos;artiste dans l&apos;émission Spotlift FM, sur ses réseaux sociaux et dans le jeu PIX &amp; BIT.</span>
+            <span>Je suis l&apos;auteur de ce titre ou j&apos;en détiens les droits, ainsi que de la pochette. J&apos;autorise gratuitement et sans exclusivité Spotlift à diffuser l&apos;extrait, la pochette et mon nom d&apos;artiste dans l&apos;émission Spotlift FM, sur ses réseaux sociaux et dans le jeu PIX &amp; BIT. Je peux demander le retrait à tout moment. <a href="/spotlift-fm#engagement" target="_blank" rel="noopener noreferrer" style={{ color: '#c38be0' }}>Le détail</a></span>
           </label>
 
           {error && <p role="alert" style={{ color: '#fff', background: '#7a1f2b', border: '1px solid #e67e80', borderRadius: '10px', padding: '12px 14px', margin: '0 0 14px 0', fontSize: '15px' }}>⚠️ {error}</p>}

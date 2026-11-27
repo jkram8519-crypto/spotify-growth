@@ -57,6 +57,35 @@ export default function SpotliftFmPage() {
           ))}
         </div>
 
+        <h2 style={{ fontSize: '24px', margin: '56px 0 16px 0' }}>Ce que tu y gagnes, concrètement</h2>
+        <ul style={{ color: '#ccc', lineHeight: 1.9, fontSize: '15px', paddingLeft: '20px', margin: 0 }}>
+          <li>Une présentation de ton titre, avec ma voix, dans l&apos;émission du vendredi.</li>
+          <li>Une vidéo verticale de 30 secondes de ton passage, envoyée par email, à poster sur TikTok, Instagram ou YouTube Shorts.</li>
+          <li>Ton titre dans la compilation de la semaine, publiée sur les comptes de Spotlift.</li>
+          <li>Ton titre sur la radio SPOTLIFT FM du jeu PIX &amp; BIT, à sa prochaine mise à jour.</li>
+          <li>Un compte Spotlift avec ton plan de sortie gratuit, si tu veux l&apos;utiliser.</li>
+        </ul>
+        <p style={{ color: '#999', fontSize: '14px', lineHeight: 1.6, margin: '14px 0 0 0' }}>
+          Pour être honnête : l&apos;émission démarre. Au début, elle a peu d&apos;auditeurs, et la visibilité viendra surtout de la vidéo que tu partages à ton public. Elle grandira avec chaque artiste qui la partage.
+        </p>
+
+        <h2 style={{ fontSize: '24px', margin: '56px 0 16px 0' }} id="engagement">Dans quoi tu t&apos;engages</h2>
+        <div style={{ display: 'grid', gap: '12px' }}>
+          {[
+            ['Rien à payer', 'Proposer ton titre et être retenu sont gratuits, maintenant et plus tard. Tu n\'as pas besoin de passer Pro, et personne ne paie pour être choisi.'],
+            ['Ce que tu nous confies', 'Un extrait de 30 secondes, ta pochette, ton nom d\'artiste et deux phrases sur ton titre. Ton morceau entier reste sur ton appareil : seul l\'extrait est envoyé.'],
+            ['Ce que tu autorises', 'La diffusion de l\'extrait, de la pochette et de ton nom dans l\'émission, sur les réseaux de Spotlift et de J.K. RAM, et dans le jeu PIX & BIT. C\'est une autorisation gratuite et non exclusive : tu restes propriétaire de ta musique et tu en fais ce que tu veux ailleurs.'],
+            ['Si tu n\'es pas retenu', 'Ton extrait n\'est publié nulle part. Tu peux proposer ton titre suivant.'],
+            ['Si tu changes d\'avis', 'Tu peux demander le retrait à tout moment, en répondant à un email de Spotlift ou en écrivant à contact.spotlift@gmail.com. Je retire alors ta vidéo des comptes de Spotlift, et ton titre du jeu à sa mise à jour suivante. Ce que tu as posté toi-même reste à toi.'],
+            ['Ce qu\'on te demande', 'Rien d\'obligatoire. Si tu postes ta vidéo, mentionner Spotlift FM aide l\'émission à grandir, et donc les prochains artistes.'],
+          ].map(([t, d]) => (
+            <div key={t} style={{ background: '#0d0020', border: '1px solid #2d1040', borderRadius: '14px', padding: '16px 18px' }}>
+              <p style={{ margin: '0 0 6px 0', fontWeight: 'bold' }}>{t}</p>
+              <p style={{ margin: 0, color: '#bbb', lineHeight: 1.6, fontSize: '15px' }}>{d}</p>
+            </div>
+          ))}
+        </div>
+
         <h2 style={{ fontSize: '24px', margin: '56px 0 16px 0' }}>Ce que tu prépares</h2>
         <ul style={{ color: '#ccc', lineHeight: 1.9, fontSize: '15px', paddingLeft: '20px', margin: 0 }}>
           <li>Ton morceau : tu choisis directement sur le site le passage de 30 secondes (le refrain ou le drop). Seul cet extrait est envoyé.</li>
