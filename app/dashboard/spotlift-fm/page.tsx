@@ -1,62 +1,281 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../supabase';
-import { FM_STATUS_LABELS, FmStatus } from '@/lib/fm';
+import { FM_BUCKET, FM_STATUS_LABELS, FmStatus } from '@/lib/fm';
 
-// Page de Kevin : toutes les candidatures Spotlift FM, avec l'extrait et la pochette.
-// La sélection de la semaine et l'enregistrement de la voix arrivent dans l'étape suivante.
+// Page de Kevin pour préparer l'émission du vendredi :
+// 1. retenir les titres de la semaine, 2. relire la présentation écrite par l'IA,
+// 3. l'enregistrer avec sa voix, directement dans le navigateur.
 
 type Sub = {
   id: string; artist_name: string; track_name: string; release_date: string; genre: string | null;
-  description: string; city: string | null; spotify_url: string | null; status: FmStatus;
-  created_at: string; excerpt_url: string | null; cover_url: string | null;
+  description: string; city: string | null; spotify_url: string | null; status: FmStatus; week: string | null;
+  script: string | null; created_at: string; excerpt_url: string | null; cover_url: string | null; voice_url: string | null;
 };
 
-const frDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+const MAX_RECORD_SECONDS = 25;
+const frDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const addDays = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+async function api(method: 'GET' | 'POST', body?: Record<string, unknown>) {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) { window.location.href = '/login'; throw new Error('Connexion requise'); }
+  const res = await fetch('/api/fm/admin', {
+    method,
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || 'Erreur, réessaie.');
+  return json;
+}
+
+function pickMime(): string {
+  for (const t of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']) {
+    if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return '';
+}
+
+function Recorder({ sub, onSaved }: { sub: Sub; onSaved: (url: string) => void }) {
+  const [state, setState] = useState<'idle' | 'recording' | 'review' | 'saving'>('idle');
+  const [seconds, setSeconds] = useState(0);
+  const [preview, setPreview] = useState('');
+  const [error, setError] = useState('');
+  const recRef = useRef<MediaRecorder | null>(null);
+  const blobRef = useRef<Blob | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); recRef.current?.stream.getTracks().forEach(t => t.stop()); }, []);
+
+  async function start() {
+    setError('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      const mime = pickMime();
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      const chunks: Blob[] = [];
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        if (timerRef.current) clearInterval(timerRef.current);
+        const blob = new Blob(chunks, { type: (rec.mimeType || mime || 'audio/webm').split(';')[0] });
+        blobRef.current = blob;
+        setPreview(URL.createObjectURL(blob));
+        setState('review');
+      };
+      recRef.current = rec;
+      rec.start();
+      setSeconds(0);
+      setState('recording');
+      timerRef.current = setInterval(() => {
+        setSeconds(s => {
+          if (s + 1 >= MAX_RECORD_SECONDS && rec.state === 'recording') rec.stop();
+          return s + 1;
+        });
+      }, 1000);
+    } catch {
+      setError('Micro inaccessible. Autorise le micro pour ce site dans ton navigateur, puis réessaie.');
+    }
+  }
+
+  function stop() { if (recRef.current?.state === 'recording') recRef.current.stop(); }
+
+  async function save() {
+    const blob = blobRef.current;
+    if (!blob) return;
+    setState('saving');
+    setError('');
+    try {
+      const up = await api('POST', { action: 'voiceUploadUrl', id: sub.id, type: blob.type, size: blob.size });
+      const { error: e } = await supabase.storage.from(FM_BUCKET).uploadToSignedUrl(up.path, up.token, blob, { contentType: blob.type });
+      if (e) throw new Error('Envoi de l\'enregistrement impossible. Réessaie.');
+      const saved = await api('POST', { action: 'saveVoice', id: sub.id, path: up.path });
+      onSaved(saved.voice_url || preview);
+      setState('idle');
+      setPreview('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur, réessaie.');
+      setState('review');
+    }
+  }
+
+  const btn = (bg: string) => ({ background: bg, color: '#fff', border: 'none', borderRadius: '20px', padding: '9px 16px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' as const });
+
+  return (
+    <div style={{ marginTop: '10px' }}>
+      {state === 'idle' && (
+        <button onClick={start} disabled={!sub.script} style={{ ...btn('#c0392b'), opacity: sub.script ? 1 : 0.5 }}>
+          🎙️ {sub.voice_url ? 'Réenregistrer' : 'Enregistrer ma voix'}
+        </button>
+      )}
+      {state === 'recording' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <button onClick={stop} style={btn('#c0392b')}>■ Arrêter</button>
+          <span style={{ color: '#e67e80', fontWeight: 'bold' }}>● {seconds}s</span>
+          <span style={{ color: '#888', fontSize: '12px' }}>arrêt automatique à {MAX_RECORD_SECONDS}s</span>
+        </div>
+      )}
+      {(state === 'review' || state === 'saving') && preview && (
+        <div>
+          <audio controls src={preview} style={{ width: '100%', marginBottom: '8px' }} />
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button onClick={save} disabled={state === 'saving'} style={btn('#1DB954')}>{state === 'saving' ? 'Envoi…' : '✓ Garder cet enregistrement'}</button>
+            <button onClick={() => { setPreview(''); setState('idle'); }} disabled={state === 'saving'} style={btn('#444')}>Recommencer</button>
+          </div>
+        </div>
+      )}
+      {error && <p role="alert" style={{ color: '#e67e80', fontSize: '13px', margin: '8px 0 0 0' }}>{error}</p>}
+    </div>
+  );
+}
 
 export default function FmAdminPage() {
   const [subs, setSubs] = useState<Sub[] | null>(null);
+  const [show, setShow] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState('');
+  const [savedNote, setSavedNote] = useState('');
 
   useEffect(() => {
-    (async () => {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) { window.location.href = '/login'; return; }
-      const res = await fetch('/api/fm/admin', { headers: { Authorization: `Bearer ${token}` } });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(json.error || 'Chargement impossible.'); return; }
-      setSubs(json.submissions || []);
-    })();
+    api('GET').then(d => { setSubs(d.submissions || []); setShow(d.nextShow); }).catch(e => setError(e.message));
   }, []);
+
+  const patch = (id: string, p: Partial<Sub>) => setSubs(list => (list || []).map(s => (s.id === id ? { ...s, ...p } : s)));
+
+  async function act(id: string, action: string, extra: Record<string, unknown> = {}) {
+    setBusy(id + action);
+    setError('');
+    try {
+      const r = await api('POST', { action, id, ...extra });
+      if (action === 'select') patch(id, { status: 'selected', week: String(extra.week), ...(r.script ? { script: r.script } : {}) });
+      if (action === 'decline') patch(id, { status: 'declined', week: null });
+      if (action === 'unselect') patch(id, { status: 'pending', week: null });
+      if (action === 'script' && r.script) patch(id, { script: r.script });
+      if (r.error) setError(r.error);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erreur, réessaie.');
+    }
+    setBusy('');
+  }
+
+  async function saveScript(s: Sub, script: string) {
+    if (script.trim() === (s.script || '').trim()) return;
+    try {
+      await api('POST', { action: 'saveScript', id: s.id, script });
+      patch(s.id, { script });
+      setSavedNote(s.id);
+      setTimeout(() => setSavedNote(''), 2000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erreur, réessaie.');
+    }
+  }
+
+  const fridays = show ? [0, 7, 14, 21].map(n => addDays(show, n)) : [];
+  const thisShow = (subs || []).filter(s => s.status === 'selected' && s.week === show);
+  const pending = (subs || []).filter(s => s.status === 'pending');
+  const others = (subs || []).filter(s => !thisShow.includes(s) && !pending.includes(s));
+  const voices = thisShow.filter(s => s.voice_url).length;
+
+  const card = { background: '#0d0020', border: '1px solid #2d1040', borderRadius: '16px', padding: '16px', marginBottom: '14px' };
+  const small = (bg: string, outline = false) => ({ background: outline ? 'transparent' : bg, color: '#fff', border: `1px solid ${bg}`, borderRadius: '20px', padding: '7px 14px', cursor: 'pointer', fontSize: '13px' });
+
+  const head = (s: Sub) => (
+    <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+      {s.cover_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={s.cover_url} alt={`Pochette de ${s.track_name}`} style={{ width: '84px', height: '84px', objectFit: 'cover', borderRadius: '10px', flexShrink: 0 }} />
+      )}
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <p style={{ margin: '0 0 4px 0', fontWeight: 'bold' }}>{s.artist_name} · « {s.track_name} »</p>
+        <p style={{ margin: '0 0 6px 0', color: '#aaa', fontSize: '13px' }}>
+          Sortie le {frDate(s.release_date)}{s.genre ? ` · ${s.genre}` : ''}{s.city ? ` · ${s.city}` : ''}
+        </p>
+        <p style={{ margin: '0 0 8px 0', color: '#ddd', fontSize: '14px', lineHeight: 1.5 }}>{s.description}</p>
+        {s.excerpt_url && <audio controls preload="none" src={s.excerpt_url} style={{ width: '100%' }} />}
+      </div>
+    </div>
+  );
 
   return (
     <main style={{ background: '#000', color: '#fff', fontFamily: 'sans-serif', minHeight: '100vh', padding: '30px 16px' }}>
       <div style={{ maxWidth: '760px', margin: '0 auto' }}>
         <Link href="/dashboard" style={{ color: '#9B59B6', textDecoration: 'none', fontSize: '14px' }}>← Tableau de bord</Link>
-        <h1 style={{ fontSize: '26px', margin: '16px 0 6px 0' }}>📻 Spotlift FM · candidatures</h1>
-        {error && <p style={{ color: '#e67e80' }}>{error}</p>}
+        <h1 style={{ fontSize: '26px', margin: '16px 0 14px 0' }}>📻 Spotlift FM</h1>
+        {error && <p role="alert" style={{ color: '#fff', background: '#7a1f2b', borderRadius: '10px', padding: '10px 14px' }}>⚠️ {error}</p>}
         {!subs && !error && <p style={{ color: '#aaa' }}>Chargement…</p>}
-        {subs && <p style={{ color: '#aaa', margin: '0 0 20px 0' }}>{subs.length} candidature{subs.length > 1 ? 's' : ''} · {subs.filter(s => s.status === 'pending').length} en attente</p>}
-        {subs?.length === 0 && <p style={{ color: '#ccc' }}>Aucune candidature pour l&apos;instant.</p>}
-        {subs?.map(s => (
-          <div key={s.id} style={{ display: 'flex', gap: '16px', background: '#0d0020', border: '1px solid #2d1040', borderRadius: '16px', padding: '16px', marginBottom: '14px', flexWrap: 'wrap' }}>
-            {s.cover_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={s.cover_url} alt={`Pochette de ${s.track_name}`} style={{ width: '110px', height: '110px', objectFit: 'cover', borderRadius: '10px', flexShrink: 0 }} />
-            )}
-            <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-              <p style={{ margin: '0 0 4px 0', fontWeight: 'bold', fontSize: '16px' }}>{s.artist_name} · « {s.track_name} »</p>
-              <p style={{ margin: '0 0 8px 0', color: '#aaa', fontSize: '13px' }}>
-                Sortie le {frDate(s.release_date)}{s.genre ? ` · ${s.genre}` : ''}{s.city ? ` · ${s.city}` : ''} · <span style={{ color: '#c38be0' }}>{FM_STATUS_LABELS[s.status]}</span>
-              </p>
-              <p style={{ margin: '0 0 10px 0', color: '#ddd', fontSize: '14px', lineHeight: 1.5 }}>{s.description}</p>
-              {s.excerpt_url && <audio controls preload="none" src={s.excerpt_url} style={{ width: '100%' }} />}
-              {s.spotify_url && <p style={{ margin: '8px 0 0 0', fontSize: '13px' }}><a href={s.spotify_url} target="_blank" rel="noopener noreferrer" style={{ color: '#1DB954' }}>Écouter sur Spotify</a></p>}
+
+        {subs && (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '18px' }}>
+              <label htmlFor="fm-show" style={{ color: '#ccc', fontSize: '14px' }}>Émission du</label>
+              <select id="fm-show" value={show} onChange={e => setShow(e.target.value)}
+                style={{ background: '#1a0030', color: '#fff', border: '1px solid #2d1040', borderRadius: '10px', padding: '8px 10px', fontSize: '15px' }}>
+                {fridays.map(f => <option key={f} value={f}>{frDate(f)}</option>)}
+              </select>
             </div>
-          </div>
-        ))}
+
+            <h2 style={{ fontSize: '19px', margin: '0 0 6px 0' }}>🎧 Au programme · {thisShow.length} titre{thisShow.length > 1 ? 's' : ''}</h2>
+            <p style={{ color: '#aaa', fontSize: '14px', margin: '0 0 14px 0' }}>
+              {thisShow.length === 0 ? 'Retiens des titres dans la liste « En attente » ci-dessous (5 à 8 idéalement).' : `${voices}/${thisShow.length} voix enregistrées. Relis chaque texte, corrige-le si besoin, puis enregistre-le à voix haute.`}
+            </p>
+            {thisShow.map(s => (
+              <div key={s.id} style={{ ...card, border: s.voice_url ? '1px solid #1DB954' : '1px solid #9B59B6' }}>
+                {head(s)}
+                <p style={{ margin: '14px 0 6px 0', fontWeight: 'bold', fontSize: '14px' }}>Ton texte à lire</p>
+                <textarea key={s.script || 'vide'} defaultValue={s.script || ''} onBlur={e => saveScript(s, e.target.value)} maxLength={400}
+                  placeholder={busy === s.id + 'select' ? 'Rédaction en cours…' : 'Clique sur « Écrire avec l\'IA » ou écris ton texte.'}
+                  style={{ width: '100%', minHeight: '86px', background: '#1a0030', color: '#fff', border: '1px solid #2d1040', borderRadius: '10px', padding: '10px', fontSize: '16px', lineHeight: 1.5, boxSizing: 'border-box', fontFamily: 'inherit' }} />
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px' }}>
+                  <button onClick={() => act(s.id, 'script')} disabled={!!busy} style={small('#9B59B6', true)}>
+                    {busy === s.id + 'script' ? 'Rédaction…' : s.script ? '✨ Réécrire avec l\'IA' : '✨ Écrire avec l\'IA'}
+                  </button>
+                  <button onClick={() => act(s.id, 'unselect')} disabled={!!busy} style={small('#555', true)}>Retirer du programme</button>
+                  {savedNote === s.id && <span style={{ color: '#1DB954', fontSize: '13px' }}>✓ Texte enregistré</span>}
+                </div>
+                {s.voice_url && (
+                  <div style={{ marginTop: '12px' }}>
+                    <p style={{ margin: '0 0 4px 0', color: '#1DB954', fontSize: '13px', fontWeight: 'bold' }}>✓ Ta voix est enregistrée</p>
+                    <audio controls preload="none" src={s.voice_url} style={{ width: '100%' }} />
+                  </div>
+                )}
+                <Recorder sub={s} onSaved={url => patch(s.id, { voice_url: url })} />
+              </div>
+            ))}
+
+            <h2 style={{ fontSize: '19px', margin: '30px 0 12px 0' }}>📥 En attente · {pending.length}</h2>
+            {pending.length === 0 && <p style={{ color: '#aaa', fontSize: '14px' }}>Aucune candidature en attente.</p>}
+            {pending.map(s => (
+              <div key={s.id} style={card}>
+                {head(s)}
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '12px' }}>
+                  <button onClick={() => act(s.id, 'select', { week: show })} disabled={!!busy} style={small('#1DB954')}>
+                    {busy === s.id + 'select' ? 'Ajout…' : `✓ Retenir pour le ${frDate(show)}`}
+                  </button>
+                  <button onClick={() => act(s.id, 'decline')} disabled={!!busy} style={small('#555', true)}>Pas cette fois</button>
+                </div>
+              </div>
+            ))}
+
+            {others.length > 0 && (
+              <details style={{ marginTop: '30px' }}>
+                <summary style={{ cursor: 'pointer', color: '#aaa', fontSize: '15px' }}>Autres candidatures · {others.length}</summary>
+                {others.map(s => (
+                  <div key={s.id} style={{ ...card, marginTop: '12px' }}>
+                    <p style={{ margin: 0, fontSize: '14px' }}>
+                      {s.artist_name} · « {s.track_name} » · <span style={{ color: '#c38be0' }}>{FM_STATUS_LABELS[s.status]}{s.week ? ` (${frDate(s.week)})` : ''}</span>
+                    </p>
+                    {s.status === 'declined' && (
+                      <button onClick={() => act(s.id, 'unselect')} disabled={!!busy} style={{ ...small('#555', true), marginTop: '8px' }}>Remettre en attente</button>
+                    )}
+                  </div>
+                ))}
+              </details>
+            )}
+          </>
+        )}
       </div>
     </main>
   );

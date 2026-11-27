@@ -34,3 +34,37 @@ export const FM_STATUS_LABELS: Record<FmStatus, string> = {
 };
 
 export const SPOTIFY_URL_RE = /^https:\/\/open\.spotify\.com\/(intl-[a-z]{2}\/)?(track|album)\/[A-Za-z0-9]{10,30}(\?.*)?$/;
+
+export const FM_VOICE_TYPES: Record<string, string> = {
+  'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav',
+};
+
+// Vendredi de l'émission : aujourd'hui si on est vendredi, sinon le prochain vendredi (dates AAAA-MM-JJ).
+export function nextFriday(todayIso: string): string {
+  const d = new Date(todayIso + 'T12:00:00Z');
+  const delta = (5 - d.getUTCDay() + 7) % 7;
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+
+export function fmScriptPrompt(s: { artist: string; track: string; genre: string | null; city: string | null; description: string; releaseDate: string; showDate: string }): string {
+  const when = s.releaseDate > s.showDate ? `Le titre sort le ${s.releaseDate} (après l'émission du ${s.showDate}).`
+    : s.releaseDate === s.showDate ? `Le titre sort le jour même de l'émission (${s.showDate}).`
+    : `Le titre est sorti le ${s.releaseDate}, l'émission est le ${s.showDate}.`;
+  return `Tu écris la présentation radio que J.K. RAM, animateur de l'émission Spotlift FM, va lire à voix haute avant de diffuser un extrait.
+
+Artiste : ${s.artist}
+Titre : « ${s.track} »
+Genre : ${s.genre || 'non précisé'}
+Ville ou région : ${s.city || 'non précisée'}
+${when}
+Ce que l'artiste dit de son titre : « ${s.description} »
+
+Écris UNE présentation de 25 à 40 mots (8 à 12 secondes à l'oral) :
+- Elle commence par « Ici J.K. RAM sur Spotlift FM. » (ou une variante très proche).
+- Elle nomme l'artiste et le titre, donne l'ambiance en quelques mots, et la ville seulement si elle est connue.
+- Elle finit par une phrase qui lance l'extrait (ex. « Écoute ça. »), en tenant compte de la date de sortie.
+- Ton chaleureux et énergique, phrases courtes, faciles à dire à voix haute, tutoiement de l'auditeur.
+- N'invente aucun fait (pas de chiffres, de collaborations, de récompenses). Pas d'emoji, pas de guillemets autour du texte, pas d'anglicismes inutiles.
+Réponds uniquement avec le texte à lire.`;
+}
