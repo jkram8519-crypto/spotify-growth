@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../supabase';
 import GrowthOrb3D from '../components/GrowthOrb3D';
 import ReleasePlan from './ReleasePlan';
+import SpotliftFM from './SpotliftFM';
 import SpotifyEmbedPlayer from '@/components/SpotifyEmbedPlayer';
 
 function isValidInput(value: string): boolean {
@@ -30,6 +31,7 @@ const TOOL_PILLARS = [
     title: 'Ma sortie',
     items: [
       {id:'manager', emoji:'🗓️', label:'Mon plan de sortie'},
+      {id:'fm', emoji:'📻', label:'Spotlift FM'},
     ],
   },
   {
@@ -109,6 +111,12 @@ const [tutorialStep, setTutorialStep] = useState(0);
     // Après un rechargement, on revient sur l'outil où l'artiste se trouvait.
     let stored: string | null = null;
     try { stored = sessionStorage.getItem('spotlift_section_v2'); } catch {}
+    // Lien direct vers une rubrique (?section=fm), ou intention gardée avant l'inscription.
+    try {
+      const wanted = new URLSearchParams(window.location.search).get('section') || localStorage.getItem('spotlift_next_section');
+      if (wanted && ['fm', 'manager'].includes(wanted)) stored = wanted;
+      localStorage.removeItem('spotlift_next_section');
+    } catch {}
     if (stored) setActiveSection(stored);
     const getUser = async () => {
       const { data } = await supabase.auth.getUser();
@@ -240,7 +248,7 @@ const [tutorialStep, setTutorialStep] = useState(0);
     {id:'pitch',emoji:'🚀',label:'Pitch'},
     {id:'playlists',emoji:'🎧',label:'Playlist'},
     {id:'analytics',emoji:'📊',label:'Analytics'},
-    {id:'growth',emoji:'🎯',label:'Score'},
+    {id:'fm',emoji:'📻',label:'FM'},
   ].map((item) => (
     <button key={item.id} onClick={() => setActiveSection(item.id)}
       style={{
@@ -328,6 +336,7 @@ const [tutorialStep, setTutorialStep] = useState(0);
 
         {/* MANAGER IA */}
        {activeSection === 'manager' && <ReleasePlan onGoTo={setActiveSection} />}
+       {activeSection === 'fm' && <SpotliftFM />}
 
         {/* PLAYLIST FINDER */}
         {activeSection === 'playlists' && (plan === 'Free' ? <ProGate plan={plan} feature="Playlist Finder" /> : <PlaylistFinder user={user} />)}

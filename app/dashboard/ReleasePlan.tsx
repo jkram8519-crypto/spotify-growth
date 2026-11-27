@@ -488,6 +488,16 @@ export default function ReleasePlan({ onGoTo }: { onGoTo: (section: string) => v
         );
       })}
 
+      <div style={{ ...card, border: '1px solid #9B59B6' }}>
+        <p style={{ margin: '0 0 6px 0', fontWeight: 'bold' }}>📻 Propose ce titre à Spotlift FM</p>
+        <p style={{ margin: '0 0 12px 0', color: '#bbb', fontSize: '14px', lineHeight: 1.6 }}>
+          Chaque semaine, J.K. RAM présente 5 à 8 sorties indé francophones dans l&apos;émission. Si ton titre est retenu, tu reçois une vidéo à partager. Gratuit.
+        </p>
+        <button onClick={() => { track('fm_cta_plan'); onGoTo('fm'); }} style={{ background: '#9B59B6', color: '#fff', border: 'none', borderRadius: '20px', padding: '10px 18px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>
+          Proposer mon titre
+        </button>
+      </div>
+
       {level !== 'free' ? (
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '10px' }}>
           <button onClick={() => startPlan(true)} style={{ background: '#9B59B6', border: 'none', color: '#fff', padding: '12px 18px', borderRadius: '12px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>

@@ -189,3 +189,31 @@ export function sendPlanReminder(
 export function sendCourseMail(to: string, m: Mail, unsubscribeUrl: string) {
   return send(to, m, unsubscribeUrl);
 }
+
+// Spotlift FM : accusé de réception de la candidature
+export function sendFmReceived(email: string, name: string | null | undefined, track: string) {
+  const prenom = firstName(name);
+  return send(email, {
+    subject: `Spotlift FM : ta candidature pour « ${track} » est bien reçue`,
+    paragraphs: [
+      hello(esc(prenom)),
+      `Merci d'avoir proposé « ${esc(track)} » à Spotlift FM, l'émission des sorties indé francophones.`,
+      'Chaque semaine, j\'écoute toutes les candidatures et je choisis 5 à 8 titres. Si le tien est retenu, je le présente avec ma voix dans l\'émission, il passe sur la radio du jeu PIX & BIT, et tu reçois ta vidéo à partager sur tes réseaux.',
+      'Tu peux suivre l\'état de ta candidature dans ton tableau de bord, rubrique Spotlift FM.',
+    ],
+    cta: { label: 'Voir ma candidature', url: 'https://getspotlift.com/dashboard' },
+    after: ['Pas retenu cette semaine ? Ce n\'est pas un avis sur ta musique : la place est limitée. Tu pourras proposer ton prochain titre.'],
+  });
+}
+
+// Spotlift FM : prévient Kevin qu'une candidature est arrivée
+export function sendFmAdminNotice(artist: string, track: string, releaseDate: string, genre: string, description: string) {
+  return send('contact.spotlift@gmail.com', {
+    subject: `Spotlift FM : nouvelle candidature de ${artist}`,
+    paragraphs: [
+      `<b>${esc(artist)}</b> propose « ${esc(track)} » (sortie le ${esc(releaseDate)}${genre ? `, ${esc(genre)}` : ''}).`,
+      `« ${esc(description)} »`,
+    ],
+    cta: { label: 'Voir les candidatures', url: 'https://getspotlift.com/dashboard/spotlift-fm' },
+  });
+}
