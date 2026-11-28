@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { FM_BUCKET, PIX_BIT_URL, fmShowLabel } from '@/lib/fm';
-import CopyCaption from './CopyCaption';
+import CopyCaption from '@/app/components/CopyCaption';
 
 // Page de l'artiste retenu dans Spotlift FM : sa vidéo à regarder, télécharger et publier.
 // Non indexée ; le lien n'est envoyé qu'à l'artiste, par email.

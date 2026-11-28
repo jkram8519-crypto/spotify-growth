@@ -5,7 +5,8 @@ import { access, chmod, copyFile, mkdtemp, readFile, rm, writeFile } from 'node:
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { fmShowLabel } from './fm';
+import type { ReactElement } from 'react';
+import { fmClipSeconds, fmShowLabel } from './fm';
 
 // Fabrication de la vidéo Spotlift FM d'un titre retenu (format vertical 1080x1920) :
 // 1. la voix de Kevin sur un fond « J.K. RAM présente »,
@@ -60,14 +61,19 @@ function wavSeconds(buf: Buffer): number {
 const clean = (s: string, max: number) => s.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const sizeFor = (text: string, base: number) => (text.length > 34 ? Math.round(base * 0.62) : text.length > 24 ? Math.round(base * 0.8) : base);
 
-function Background({ mode, artist, track, week }: { mode: 'voice' | 'music'; artist: string; track: string; week: string }) {
+const LABEL_VOICE = 'J.K. RAM PRÉSENTE';
+const LABEL_MUSIC = 'À L’ÉCOUTE';
+const BG = 'linear-gradient(180deg,#12001f 0%,#2a0040 45%,#070010 100%)';
+const NEON = { fontSize: 92, letterSpacing: 8, color: '#ff4fd8', textShadow: '0 0 24px #ff4fd8' };
+
+function Background({ label, artist, track, week }: { label: string; artist: string; track: string; week: string }) {
   const title = `« ${track} »`;
   return (
-    <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center', background: 'linear-gradient(180deg,#12001f 0%,#2a0040 45%,#070010 100%)', color: '#fff', fontFamily: 'sans-serif', position: 'relative' }}>
-      <div style={{ marginTop: 110, fontSize: 92, letterSpacing: 8, color: '#ff4fd8', textShadow: '0 0 24px #ff4fd8' }}>SPOTLIFT FM</div>
+    <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center', background: BG, color: '#fff', fontFamily: 'sans-serif', position: 'relative' }}>
+      <div style={{ marginTop: 110, ...NEON }}>SPOTLIFT FM</div>
       <div style={{ marginTop: 8, fontSize: 38, color: '#7ee8ff', letterSpacing: 2 }}>{`Sélection du ${fmShowLabel(week)}`}</div>
       <div style={{ marginTop: 40, width: 920, height: 920, borderRadius: 24, border: '6px solid #ff4fd8', boxShadow: '0 0 40px #ff4fd8' }} />
-      <div style={{ marginTop: 230, fontSize: 40, color: '#c38be0', letterSpacing: 2 }}>{mode === 'voice' ? 'J.K. RAM PRÉSENTE' : 'À L’ÉCOUTE'}</div>
+      <div style={{ marginTop: 230, fontSize: 40, color: '#c38be0', letterSpacing: 2 }}>{label}</div>
       <div style={{ marginTop: 10, fontSize: sizeFor(artist, 64), maxWidth: 960, textAlign: 'center' }}>{artist}</div>
       <div style={{ marginTop: 6, fontSize: sizeFor(title, 52), color: '#7ee8ff', maxWidth: 960, textAlign: 'center' }}>{title}</div>
       <div style={{ position: 'absolute', bottom: 70, fontSize: 32, color: '#aaa' }}>getspotlift.com/spotlift-fm</div>
@@ -75,17 +81,46 @@ function Background({ mode, artist, track, week }: { mode: 'voice' | 'music'; ar
   );
 }
 
-async function renderBackground(file: string, props: Parameters<typeof Background>[0]) {
-  const img = new ImageResponse(<Background {...props} />, { width: W, height: H });
+async function png(file: string, element: ReactElement) {
+  const img = new ImageResponse(element, { width: W, height: H });
   await writeFile(file, Buffer.from(await img.arrayBuffer()));
 }
 
-export async function renderFmVideo(input: FmVideoInput): Promise<{ video: Buffer; seconds: number }> {
+const ENCODE = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-maxrate', '1000k', '-bufsize', '2000k', '-r', '30', '-pix_fmt', 'yuv420p',
+  '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2'];
+
+async function workspace() {
   const ffmpeg = await ffmpegPath();
   const dir = await mkdtemp(path.join(os.tmpdir(), 'fm-'));
-  const f = (name: string) => path.join(dir, name);
-  const ff = (args: string[]) => run(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { maxBuffer: 8 * 1024 * 1024, timeout: 240_000 });
+  return {
+    dir,
+    f: (name: string) => path.join(dir, name),
+    ff: (args: string[]) => run(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { maxBuffer: 8 * 1024 * 1024, timeout: 240_000 }),
+  };
+}
 
+// Fond déjà en boucle ([bg]) + pochette + forme d'onde du son ([aud]) → [vout] et [aout].
+// C'est la partie « À l'écoute », commune à la vidéo d'un titre et à la compilation.
+function coverAndWave(cover: number) {
+  return [
+    '[aud]asplit=2[aout][aw]',
+    `[aw]showwaves=s=${WAVE.w}x${WAVE.h}:mode=cline:rate=30:draw=full:colors=0x7EE8FF,format=rgba[wave]`,
+    `[${cover}:v]scale=${COVER.size}:${COVER.size}:force_original_aspect_ratio=increase,crop=${COVER.size}:${COVER.size},setsar=1,loop=-1:1:0,fps=30[cov]`,
+    `[bg][cov]overlay=${COVER.x}:${COVER.y}[v1]`,
+    `[v1][wave]overlay=${WAVE.x}:${WAVE.y}:shortest=1,format=yuv420p[vout]`,
+  ].join(';');
+}
+
+// Extrait ramené au même volume que la voix, en WAV (durée exacte connue).
+async function normalizeExcerpt(ff: (a: string[]) => Promise<unknown>, input: string, output: string, seconds: number, fades = false) {
+  const af = ['loudnorm=I=-14:TP=-1.5:LRA=11'];
+  if (fades) af.push('afade=t=in:d=0.3', `afade=t=out:st=${Math.max(0, seconds - 0.8)}:d=0.8`);
+  await ff(['-i', input, '-t', String(seconds), '-af', af.join(','), '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', output]);
+  return wavSeconds(await readFile(output));
+}
+
+export async function renderFmVideo(input: FmVideoInput): Promise<{ video: Buffer; seconds: number }> {
+  const { dir, f, ff } = await workspace();
   try {
     const artist = clean(input.artist, 60) || 'Artiste';
     const track = clean(input.track, 80) || 'Sans titre';
@@ -97,8 +132,8 @@ export async function renderFmVideo(input: FmVideoInput): Promise<{ video: Buffe
     // 1. Fonds (en parallèle du traitement du son)
     const hasVoice = !!input.voice;
     const backgrounds = Promise.all([
-      hasVoice ? renderBackground(f('bg-voice.png'), { mode: 'voice', artist, track, week: input.week }) : null,
-      renderBackground(f('bg-music.png'), { mode: 'music', artist, track, week: input.week }),
+      hasVoice ? png(f('bg-voice.png'), <Background label={LABEL_VOICE} artist={artist} track={track} week={input.week} />) : null,
+      png(f('bg-music.png'), <Background label={LABEL_MUSIC} artist={artist} track={track} week={input.week} />),
     ]);
 
     // 2. Son : voix nettoyée (silences du début et de la fin retirés, volume homogène), extrait au même niveau.
@@ -111,9 +146,7 @@ export async function renderFmVideo(input: FmVideoInput): Promise<{ video: Buffe
         '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', f('voice.wav')]);
       voiceSeconds = wavSeconds(await readFile(f('voice.wav')));
     }
-    await ff(['-i', excerptFile, '-t', String(EXCERPT_MAX_SECONDS), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11',
-      '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', f('excerpt.wav')]);
-    const excerptSeconds = wavSeconds(await readFile(f('excerpt.wav')));
+    const excerptSeconds = await normalizeExcerpt(ff, excerptFile, f('excerpt.wav'), EXCERPT_MAX_SECONDS);
     if (excerptSeconds < 5) throw new Error('Extrait audio illisible ou trop court.');
     await backgrounds;
 
@@ -124,33 +157,118 @@ export async function renderFmVideo(input: FmVideoInput): Promise<{ video: Buffe
 
     // 3. Montage
     const inputs: string[] = [];
-    const add = (...a: string[]) => { inputs.push(...a); return inputs.filter(x => x === '-i').length - 1; };
-    const bgMusic = add('-i', f('bg-music.png'));
-    const bgVoice = withVoice ? add('-i', f('bg-voice.png')) : -1;
-    const cover = add('-i', coverFile);
-    const voice = withVoice ? add('-i', f('voice.wav')) : -1;
-    const excerpt = add('-i', f('excerpt.wav'));
+    const add = (file: string) => { inputs.push('-i', file); return inputs.length / 2 - 1; };
+    const bgMusic = add(f('bg-music.png'));
+    const bgVoice = withVoice ? add(f('bg-voice.png')) : -1;
+    const cover = add(coverFile);
+    const voice = withVoice ? add(f('voice.wav')) : -1;
+    const excerpt = add(f('excerpt.wav'));
 
     const graph = [
       withVoice
         ? `[${voice}:a]apad=pad_dur=${GAP_SECONDS}[vp];[vp][${excerpt}:a]concat=n=2:v=0:a=1,afade=t=out:st=${Math.max(0, total - 1.2)}:d=1.2[aud]`
         : `[${excerpt}:a]afade=t=out:st=${Math.max(0, total - 1.2)}:d=1.2[aud]`,
-      '[aud]asplit=2[aout][aw]',
-      `[aw]showwaves=s=${WAVE.w}x${WAVE.h}:mode=cline:rate=30:draw=full:colors=0x7EE8FF,format=rgba[wave]`,
-      `[${cover}:v]scale=${COVER.size}:${COVER.size}:force_original_aspect_ratio=increase,crop=${COVER.size}:${COVER.size},setsar=1,loop=-1:1:0,fps=30[cov]`,
       `[${bgMusic}:v]loop=-1:1:0,fps=30[bm]`,
       withVoice
         ? `[${bgVoice}:v]loop=-1:1:0,fps=30[bv];[bv][bm]overlay=0:0:enable='gte(t,${switchAt})'[bg]`
         : '[bm]null[bg]',
-      `[bg][cov]overlay=${COVER.x}:${COVER.y}[v1]`,
-      `[v1][wave]overlay=${WAVE.x}:${WAVE.y}:shortest=1,format=yuv420p[vout]`,
+      coverAndWave(cover),
     ].join(';');
 
-    await ff([...inputs, '-filter_complex', graph, '-map', '[vout]', '-map', '[aout]', '-t', String(total),
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-maxrate', '1000k', '-bufsize', '2000k', '-r', '30',
-      '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', f('out.mp4')]);
-
+    await ff([...inputs, '-filter_complex', graph, '-map', '[vout]', '-map', '[aout]', '-t', String(total), ...ENCODE, '-movflags', '+faststart', f('out.mp4')]);
     return { video: await readFile(f('out.mp4')), seconds: total };
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+// ---------- Compilation de la semaine ----------
+// Ouverture avec les pochettes, puis un court passage de chaque titre (sans la voix), puis la fin
+// « propose ton titre ». Moins de 2 minutes pour passer en Reel, TikTok et Short.
+
+export type FmCompilationItem = { artist: string; track: string; excerpt: { data: Buffer; ext: string }; cover: { data: Buffer; ext: string } };
+
+const INTRO_SECONDS = 2.5;
+const OUTRO_SECONDS = 3;
+
+function Intro({ week, count, thumbs }: { week: string; count: number; thumbs: string[] }) {
+  const cols = thumbs.length <= 1 ? 1 : thumbs.length <= 4 ? 2 : 3;
+  const gap = 14;
+  const cell = Math.floor((COVER.size - 40 - gap * (cols - 1)) / cols);
+  return (
+    <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center', background: BG, color: '#fff', fontFamily: 'sans-serif', position: 'relative' }}>
+      <div style={{ marginTop: 110, ...NEON }}>SPOTLIFT FM</div>
+      <div style={{ marginTop: 8, fontSize: 38, color: '#7ee8ff', letterSpacing: 2 }}>{`Sélection du ${fmShowLabel(week)}`}</div>
+      <div style={{ marginTop: 40, width: 920, height: 920, borderRadius: 24, border: '6px solid #ff4fd8', boxShadow: '0 0 40px #ff4fd8', display: 'flex', flexWrap: 'wrap', alignContent: 'center', justifyContent: 'center', gap }}>
+        {thumbs.map((src, i) => (
+          // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+          <img key={i} src={src} width={cell} height={cell} style={{ borderRadius: 12 }} />
+        ))}
+      </div>
+      <div style={{ marginTop: 120, fontSize: 56 }}>{`${count} sortie${count > 1 ? 's' : ''} indé francophone${count > 1 ? 's' : ''}`}</div>
+      <div style={{ marginTop: 14, fontSize: 40, color: '#c38be0' }}>choisies par J.K. RAM</div>
+      <div style={{ position: 'absolute', bottom: 70, fontSize: 32, color: '#aaa' }}>getspotlift.com/spotlift-fm</div>
+    </div>
+  );
+}
+
+function Outro() {
+  return (
+    <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: BG, color: '#fff', fontFamily: 'sans-serif' }}>
+      <div style={{ ...NEON }}>SPOTLIFT FM</div>
+      <div style={{ marginTop: 70, fontSize: 60, textAlign: 'center', maxWidth: 900 }}>Tu sors un titre ?</div>
+      <div style={{ marginTop: 16, fontSize: 46, color: '#c38be0', textAlign: 'center', maxWidth: 900 }}>Propose-le pour la prochaine sélection</div>
+      <div style={{ marginTop: 90, fontSize: 52, color: '#7ee8ff' }}>getspotlift.com/spotlift-fm</div>
+      <div style={{ marginTop: 22, fontSize: 36, color: '#aaa' }}>Gratuit · une sélection chaque vendredi</div>
+    </div>
+  );
+}
+
+export async function renderFmCompilation(week: string, items: FmCompilationItem[]): Promise<{ video: Buffer; seconds: number; clipSeconds: number }> {
+  if (!items.length) throw new Error('Aucun titre retenu pour cette émission.');
+  const clipSeconds = fmClipSeconds(items.length);
+  const { dir, f, ff } = await workspace();
+  try {
+    const segments: string[] = [];
+    let total = 0;
+
+    // Pochettes réduites pour l'ouverture (insérées dans l'image en base64).
+    const thumbs: string[] = [];
+    for (const [i, it] of items.entries()) {
+      await writeFile(f(`cover-${i}.${it.cover.ext}`), it.cover.data);
+      await writeFile(f(`excerpt-raw-${i}.${it.excerpt.ext}`), it.excerpt.data);
+      await ff(['-i', f(`cover-${i}.${it.cover.ext}`), '-vf', 'scale=300:300:force_original_aspect_ratio=increase,crop=300:300', '-frames:v', '1', '-q:v', '4', f(`thumb-${i}.jpg`)]);
+      thumbs.push(`data:image/jpeg;base64,${(await readFile(f(`thumb-${i}.jpg`))).toString('base64')}`);
+    }
+
+    // Ouverture et fin : image fixe sur un silence.
+    const still = async (name: string, element: ReactElement, seconds: number) => {
+      await png(f(`${name}.png`), element);
+      await ff(['-loop', '1', '-framerate', '30', '-i', f(`${name}.png`), '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
+        '-t', String(seconds), ...ENCODE, f(`${name}.mp4`)]);
+      total += seconds;
+      return f(`${name}.mp4`);
+    };
+    segments.push(await still('intro', <Intro week={week} count={items.length} thumbs={thumbs.slice(0, 9)} />, INTRO_SECONDS));
+
+    for (const [i, it] of items.entries()) {
+      const artist = clean(it.artist, 60) || 'Artiste';
+      const track = clean(it.track, 80) || 'Sans titre';
+      await png(f(`bg-${i}.png`), <Background label={`${LABEL_MUSIC} · ${i + 1}/${items.length}`} artist={artist} track={track} week={week} />);
+      const seconds = await normalizeExcerpt(ff, f(`excerpt-raw-${i}.${it.excerpt.ext}`), f(`clip-${i}.wav`), clipSeconds, true);
+      if (seconds < 3) continue; // extrait illisible : on passe au suivant plutôt que de tout bloquer
+      const graph = ['[0:v]loop=-1:1:0,fps=30[bg]', '[2:a]anull[aud]', coverAndWave(1)].join(';');
+      await ff(['-i', f(`bg-${i}.png`), '-i', f(`cover-${i}.${it.cover.ext}`), '-i', f(`clip-${i}.wav`),
+        '-filter_complex', graph, '-map', '[vout]', '-map', '[aout]', '-t', String(seconds), ...ENCODE, f(`seg-${i}.mp4`)]);
+      segments.push(f(`seg-${i}.mp4`));
+      total += seconds;
+    }
+    segments.push(await still('outro', <Outro />, OUTRO_SECONDS));
+
+    // Tous les morceaux ont le même encodage : on les met bout à bout sans réencoder.
+    await writeFile(f('list.txt'), segments.map(s => `file '${s}'`).join('\n'));
+    await ff(['-f', 'concat', '-safe', '0', '-i', f('list.txt'), '-c', 'copy', '-movflags', '+faststart', f('compilation.mp4')]);
+    return { video: await readFile(f('compilation.mp4')), seconds: Math.round(total * 10) / 10, clipSeconds };
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => {});
   }

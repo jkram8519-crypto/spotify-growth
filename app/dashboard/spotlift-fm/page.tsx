@@ -2,12 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../supabase';
-import { FM_BUCKET, FM_STATUS_LABELS, FmStatus } from '@/lib/fm';
+import { FM_BUCKET, FM_STATUS_LABELS, FmStatus, fmClipSeconds } from '@/lib/fm';
+import CopyCaption from '@/app/components/CopyCaption';
 
 // Page de Kevin pour préparer l'émission du vendredi :
 // 1. retenir les titres de la semaine, 2. relire la présentation écrite par l'IA,
 // 3. l'enregistrer avec sa voix, directement dans le navigateur,
-// 4. fabriquer la vidéo et l'envoyer à l'artiste.
+// 4. fabriquer la vidéo et l'envoyer à l'artiste,
+// 5. fabriquer la compilation de la semaine à poster sur les comptes de Spotlift.
 
 type Sub = {
   id: string; artist_name: string; track_name: string; release_date: string; genre: string | null;
@@ -159,9 +161,10 @@ export default function FmAdminPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const [savedNote, setSavedNote] = useState('');
+  const [compilations, setCompilations] = useState<Record<string, string | null>>({});
 
   useEffect(() => {
-    api('GET').then(d => { setSubs(d.submissions || []); setShow(d.nextShow); }).catch(e => setError(e.message));
+    api('GET').then(d => { setSubs(d.submissions || []); setCompilations(d.compilations || {}); setShow(d.nextShow); }).catch(e => setError(e.message));
   }, []);
 
   const patch = (id: string, p: Partial<Sub>) => setSubs(list => (list || []).map(s => (s.id === id ? { ...s, ...p } : s)));
@@ -196,6 +199,18 @@ export default function FmAdminPage() {
     setBusy('');
   }
 
+  async function compile() {
+    setBusy('compile');
+    setError('');
+    try {
+      const r = await api('POST', { week: show }, '/api/fm/admin/compile');
+      setCompilations(c => ({ ...c, [show]: r.url }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erreur, réessaie.');
+    }
+    setBusy('');
+  }
+
   async function saveScript(s: Sub, script: string) {
     if (script.trim() === (s.script || '').trim()) return;
     try {
@@ -215,6 +230,15 @@ export default function FmAdminPage() {
   const voices = thisShow.filter(s => s.voice_url).length;
   const videos = thisShow.filter(s => s.video_url).length;
   const sentCount = thisShow.filter(s => s.status === 'published').length;
+  const compilation = compilations[show] || null;
+  const clip = fmClipSeconds(thisShow.length);
+  const compCaption = [
+    `📻 Spotlift FM · la sélection du ${show ? frDate(show) : ''}`,
+    ...thisShow.map((s, i) => `${i + 1}. ${s.artist_name} · « ${s.track_name} »`),
+    'Des sorties indé francophones, choisies et présentées par J.K. RAM.',
+    'Propose ton titre : getspotlift.com/spotlift-fm',
+    '#SpotliftFM #musiqueindependante #nouveautemusicale',
+  ].join('\n');
 
   const card = { background: '#0d0020', border: '1px solid #2d1040', borderRadius: '16px', padding: '16px', marginBottom: '14px' };
   const small = (bg: string, outline = false) => ({ background: outline ? 'transparent' : bg, color: '#fff', border: `1px solid ${bg}`, borderRadius: '20px', padding: '7px 14px', cursor: 'pointer', fontSize: '13px' });
@@ -315,6 +339,29 @@ export default function FmAdminPage() {
                 </div>
               </div>
             ))}
+
+            {thisShow.length > 0 && (
+              <div style={{ ...card, border: compilation ? '1px solid #1DB954' : '1px solid #2d1040' }}>
+                <p style={{ margin: '0 0 6px 0', fontWeight: 'bold' }}>🎞️ Compilation de la semaine</p>
+                <p style={{ margin: '0 0 12px 0', color: '#aaa', fontSize: '13px', lineHeight: 1.5 }}>
+                  Les {thisShow.length} titres à la suite ({clip} s chacun, sans ta voix), avec une ouverture et une fin Spotlift FM.
+                  Environ {Math.round(thisShow.length * clip + 5.5)} s : ça passe en Reel, sur TikTok et en Short. À refaire si tu ajoutes ou retires un titre.
+                </p>
+                {compilation && (
+                  <video key={compilation} controls playsInline preload="metadata" src={compilation}
+                    style={{ width: '220px', aspectRatio: '9 / 16', borderRadius: '12px', display: 'block', marginBottom: '10px', background: '#12001f' }} />
+                )}
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: compilation ? '14px' : 0 }}>
+                  <button onClick={compile} disabled={!!busy} style={small('#9B59B6', !!compilation)}>
+                    {busy === 'compile' ? 'Fabrication… (1 à 3 min)' : compilation ? '🔁 Refaire la compilation' : '🎞️ Fabriquer la compilation'}
+                  </button>
+                  {compilation && (
+                    <a href={`${compilation}&download=spotlift-fm-${show}.mp4`} style={{ ...small('#555', true), textDecoration: 'none' }}>⬇️ Télécharger</a>
+                  )}
+                </div>
+                {compilation && <CopyCaption text={compCaption} />}
+              </div>
+            )}
 
             <h2 style={{ fontSize: '19px', margin: '30px 0 12px 0' }}>📥 En attente · {pending.length}</h2>
             {pending.length === 0 && <p style={{ color: '#aaa', fontSize: '14px' }}>Aucune candidature en attente.</p>}

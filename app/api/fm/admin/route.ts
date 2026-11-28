@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { requireFmAdmin } from '@/lib/fm-admin';
 import { isClean } from '@/lib/moderation';
 import { todayParis } from '@/lib/release-plan';
-import { FM_BUCKET, FM_LIMITS, FM_VOICE_TYPES, fmScriptPrompt, fmShowLabel, nextFriday } from '@/lib/fm';
+import { FM_BUCKET, FM_COMPIL_BUCKET, FM_LIMITS, FM_VOICE_TYPES, fmScriptPrompt, fmShowLabel, nextFriday } from '@/lib/fm';
 import { sendFmVideo } from '@/lib/emails';
 
 // Page de sélection Spotlift FM (réservée à l'admin) :
@@ -33,7 +33,14 @@ export async function GET(req: NextRequest) {
     voice_url: voice_path ? urlOf.get(voice_path) || null : null,
     video_url: video_path ? urlOf.get(video_path) || null : null,
   }));
-  return NextResponse.json({ submissions, nextShow: nextFriday(todayParis()) });
+  // Dernière compilation fabriquée pour chaque émission (fichiers nommés AAAA-MM-JJ-horodatage.mp4).
+  const { data: files } = await admin.storage.from(FM_COMPIL_BUCKET).list('', { limit: 100, sortBy: { column: 'name', order: 'desc' } });
+  const latest = new Map<string, string>();
+  for (const f of files || []) { const w = f.name.slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(w) && !latest.has(w)) latest.set(w, f.name); }
+  const compSigned = latest.size ? (await admin.storage.from(FM_COMPIL_BUCKET).createSignedUrls([...latest.values()], 3600)).data || [] : [];
+  const compilations = Object.fromEntries([...latest.entries()].map(([w, name]) => [w, compSigned.find(c => c.path === name)?.signedUrl || null]));
+
+  return NextResponse.json({ submissions, compilations, nextShow: nextFriday(todayParis()) });
 }
 
 async function writeScript(id: string, showDate: string) {

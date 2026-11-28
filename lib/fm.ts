@@ -6,6 +6,8 @@
 export const PIX_BIT_URL = 'https://jkram.itch.io/pix-bit-neon-bay';
 
 export const FM_BUCKET = 'fm';
+// Compilations de la semaine (plus lourdes que la limite du bucket des candidatures).
+export const FM_COMPIL_BUCKET = 'fm-compilations';
 
 export const FM_LIMITS = {
   descriptionMin: 20,
@@ -53,6 +55,11 @@ export function nextFriday(todayIso: string): string {
 // « vendredi 4 décembre » : libellé d'une émission, pour la vidéo, l'email et la page de l'artiste.
 export function fmShowLabel(week: string): string {
   return new Date(week + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+}
+
+// Durée de chaque titre dans la compilation de la semaine : l'ensemble tient en moins de 2 minutes.
+export function fmClipSeconds(count: number): number {
+  return Math.max(10, Math.min(20, Math.floor(96 / Math.max(1, count))));
 }
 
 export function fmScriptPrompt(s: { artist: string; track: string; genre: string | null; city: string | null; description: string; releaseDate: string; showDate: string }): string {
