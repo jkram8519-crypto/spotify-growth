@@ -16,6 +16,7 @@ Règle : un article = une question précise qu'un artiste tape dans Google, avec
 | 2026-11-15 | groover-prix-avis-alternatives | groover prix avis (comparatif) |
 | 2026-11-17 | choisir-distributeur-musique | choisir distributeur musique (guide de critères, sans prix de concurrents) |
 | 2026-11-24 | deposer-titre-sacem | déposer un titre sacem |
+| 2026-12-01 | distrokid-ou-ditto-comparatif | distrokid ou ditto (comparatif) |
 
 ## À écrire (prendre le premier non publié, ou un sujet plus porteur trouvé en recherche)
 
@@ -37,7 +38,8 @@ Règle : un article = une question précise qu'un artiste tape dans Google, avec
 
 ## Comparatifs à écrire (semaines impaires)
 
-1. DistroKid, TuneCore, CD Baby, Spinnup : comparer les distributeurs — « distrokid ou tunecore » (reporté le 2026-11-17 : pages tarifs officielles inaccessibles pendant l'exécution ; vérifier aussi si Spinnup existe encore)
+1. ~~DistroKid ou Ditto — « distrokid ou ditto »~~ ✅ publié le 2026-12-01 (prix vérifiés sur distrokid.com/pricing et dittomusic.com/fr/pricing)
+1b. TuneCore et CD Baby : à ajouter dans un comparatif dédié — « distrokid ou tunecore » (le 2026-12-01, pages tarifs officielles TuneCore et CD Baby toujours inaccessibles ; seule une page de pré-production TuneCore lisible, non utilisée)
 2. Alternatives à SubmitHub pour les artistes francophones — « alternative submithub »
 3. un:hurd : prix, fonctionnement et alternatives — « unhurd avis »
 4. Feature.fm ou Linkfire pour ton lien de pré-sauvegarde — « feature fm vs linkfire »
