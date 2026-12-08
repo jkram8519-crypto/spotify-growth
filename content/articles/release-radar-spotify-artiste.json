@@ -1,0 +1,77 @@
+{
+  "slug": "release-radar-spotify-artiste",
+  "titre": "Release Radar Spotify : comment y apparaître chez tes abonnés",
+  "description": "Délai de 7 jours, pitch, titres exclus, règle d'un titre par semaine : ce que dit Spotify sur le Release Radar et comment préparer ta sortie pour y être.",
+  "categorie": "GUIDE",
+  "date": "2026-12-08",
+  "temps": "7 min",
+  "motCle": "release radar spotify artiste",
+  "sections": [
+    { "type": "p", "text": "Le Release Radar (en français « Radar des sorties ») est souvent la première playlist où un nouveau titre d'artiste indépendant est entendu. Contrairement aux playlists éditoriales, tu n'as pas besoin d'être choisi par un éditeur : si tu prépares bien ta sortie, ton titre peut arriver chez les personnes qui te suivent. Ce guide reprend ce que Spotify explique officiellement dans son aide pour les artistes, et te donne un calendrier simple pour ne pas rater l'étape." },
+
+    { "type": "h2", "text": "C'est quoi, le Release Radar ?" },
+    { "type": "p", "text": "C'est une playlist personnalisée : chaque auditeur a la sienne. Spotify la met à jour chaque vendredi avec des sorties récentes. D'après la page d'aide Spotify for Artists, on y trouve des titres d'artistes que l'auditeur suit, d'artistes qu'il écoute, et d'artistes que Spotify pense susceptibles de lui plaire." },
+    { "type": "p", "text": "Spotify range le Radar des sorties dans la famille des playlists personnalisées, celles qui affichent « Conçue pour » suivi du nom de l'auditeur. Elles sont générées par des algorithmes qui tiennent compte de ce que la personne écoute, de ce qu'elle ajoute à ses playlists et des habitudes d'auditeurs aux goûts proches. Retiens surtout ceci : le Release Radar ne se demande pas comme une faveur. Il se prépare, en respectant quelques règles techniques et de calendrier." },
+    { "type": "tip", "title": "Pas de « place » à acheter", "text": "Puisque chaque Release Radar est personnel, personne ne peut te vendre une « place » dans le Release Radar. Méfie-toi des services qui le promettent, et encore plus de ceux qui vendent des écoutes : les écoutes artificielles faussent les données sur lesquelles Spotify s'appuie pour recommander ta musique, et elles enfreignent les règles de la plateforme." },
+
+    { "type": "h2", "text": "La règle des 7 jours : livraison et pitch" },
+    { "type": "p", "text": "Deux échéances comptent, et elles tombent au même moment : 7 jours avant ta date de sortie." },
+    { "type": "list", "items": [
+      "Livrer ton titre à ton distributeur assez tôt pour qu'il arrive chez Spotify au moins 7 jours avant la sortie. C'est la condition pour figurer dans le Release Radar de la première semaine.",
+      "Pitcher ton titre depuis Spotify for Artists au moins 7 jours avant la sortie. Le titre pitché est celui qui est inclus dans le Release Radar de tes abonnés.",
+      "Si tu ne pitches pas, Spotify choisit lui-même quel titre de ta sortie placer. Pour un single, ça change peu de chose. Pour un EP ou un album, c'est toi qui sais quel morceau doit passer en premier."
+    ] },
+    { "type": "p", "text": "En pratique, 7 jours, c'est le minimum. Les distributeurs mettent un délai variable avant que ton titre apparaisse dans Spotify for Artists, et tu ne peux pas pitcher un titre qui n'y est pas encore visible. Vise plutôt une livraison 3 à 4 semaines avant la sortie : tu gardes de la marge si une pochette est refusée ou si une métadonnée est à corriger. Notre article sur la date limite du pitch éditorial détaille ce piège." },
+    { "type": "p", "text": "Bonne nouvelle : le même pitch sert à deux choses. Il est envoyé aux éditeurs de playlists, et il désigne le titre qui ira dans le Release Radar de tes abonnés. Même si tu penses que ton titre n'a aucune chance auprès des éditeurs, pitche-le quand même." },
+
+    { "type": "h2", "text": "Les titres qui ne vont pas dans le Release Radar" },
+    { "type": "p", "text": "Spotify liste plusieurs cas où un titre n'est pas proposé. Vérifie-les avant de planifier ta sortie autour du Release Radar :" },
+    { "type": "list", "items": [
+      "Tu dois être artiste principal ou artiste en featuring. Être crédité uniquement comme remixeur ne suffit pas.",
+      "Les remix sont acceptés.",
+      "Les sorties créditées « Various Artists » (« Plusieurs artistes ») ne sont pas incluses.",
+      "Les rééditions de titres déjà présents sur Spotify ne sont pas incluses.",
+      "Les versions acoustiques, karaoké et live ne sont pas incluses."
+    ] },
+    { "type": "p", "text": "Conséquence concrète : si tu prévois de ressortir un ancien single sur un EP, ne compte pas sur le Release Radar pour ce morceau-là. Pitche plutôt un inédit de l'EP. Et si tu sors une version acoustique, considère-la comme un bonus pour tes fans, pas comme un moyen d'apparaître à nouveau dans les playlists personnalisées." },
+
+    { "type": "h2", "text": "Les limites à connaître" },
+    { "type": "list", "items": [
+      "Un auditeur ne reçoit pas un titre qu'il a déjà écouté. Si tes proches ont écouté ton morceau via un lien privé avant la sortie, il ne leur sera pas reproposé.",
+      "Un auditeur reçoit au maximum un titre par artiste et par semaine. Sortir trois singles le même vendredi ne multiplie pas ta présence.",
+      "Un titre peut rester proposé jusqu'à 4 semaines après sa sortie, tant que l'auditeur ne l'a pas encore écouté.",
+      "L'ordre des titres dans la playlist dépend de la date de sortie et de la probabilité que l'auditeur aime le morceau. Il peut changer d'un jour à l'autre."
+    ] },
+    { "type": "p", "text": "La règle d'un titre par semaine plaide pour espacer tes sorties. Si tu as plusieurs morceaux prêts, mieux vaut un single toutes les quatre à six semaines qu'un paquet de titres le même jour : chaque sortie a sa propre chance d'arriver dans le Release Radar de ceux qui te suivent." },
+
+    { "type": "h2", "text": "Faire grandir la liste des gens qui peuvent le recevoir" },
+    { "type": "p", "text": "Le Release Radar touche d'abord tes abonnés et les personnes qui t'écoutent déjà. Le levier le plus direct, c'est donc le nombre de personnes qui suivent ton profil avant la sortie. Quelques actions simples, sans budget :" },
+    { "type": "list", "items": [
+      "Mets le lien de ton profil Spotify (pas seulement celui d'un titre) dans ta bio Instagram et TikTok, et demande clairement de « suivre » le profil.",
+      "Annonce la sortie à l'avance avec la date précise, pour que les gens sachent quand revenir.",
+      "Propose un lien de pré-sauvegarde (pre-save). Selon l'outil utilisé, il peut aussi abonner la personne à ton profil : vérifie les réglages de ton service.",
+      "Remercie publiquement ceux qui t'ajoutent à leurs playlists : les ajouts aux playlists d'auditeurs font partie des signaux que Spotify utilise pour comprendre à qui ta musique peut plaire."
+    ] },
+    { "type": "tip", "title": "Évite les échanges de follows", "text": "Les groupes « je te suis, tu me suis » gonflent un chiffre mais t'apportent des abonnés qui n'écoutent pas ton style. Ton titre arrive alors dans des Release Radar où il est zappé. Mieux vaut quelques dizaines d'abonnés qui aiment vraiment ta musique que des milliers qui ne l'écoutent pas." },
+
+    { "type": "h2", "text": "Vérifier si ton titre a été sélectionné" },
+    { "type": "p", "text": "Après la sortie, ouvre Spotify for Artists, va dans les statistiques du titre puis dans l'onglet Playlists. C'est là que Spotify indique si ton morceau a été placé dans le Release Radar, et combien d'écoutes viennent de cette source. Regarde ce chiffre sur les quatre premières semaines, puisque le titre peut être proposé pendant cette durée." },
+    { "type": "p", "text": "Si les écoutes venant du Release Radar sont faibles, ce n'est pas forcément un échec : elles dépendent directement du nombre de personnes qui te suivent ou t'écoutent déjà. Note ce chiffre à chaque sortie. Tu verras s'il progresse à mesure que ton audience grandit." },
+
+    { "type": "h2", "text": "Ton calendrier Release Radar" },
+    { "type": "list", "items": [
+      "J-28 à J-21 : livraison du titre au distributeur, avec la date de sortie un vendredi.",
+      "Dès que le titre apparaît dans Spotify for Artists : pitch du titre principal.",
+      "J-7 au plus tard : pitch envoyé. Passé ce délai, Spotify choisit le titre à ta place, et tu rates le pitch éditorial.",
+      "J-14 à J-1 : annonce de la sortie et lien vers ton profil pour gagner des abonnés.",
+      "Jour J (vendredi) : mise à jour du Release Radar.",
+      "J+7 à J+28 : suivi dans l'onglet Playlists de Spotify for Artists."
+    ] },
+    { "type": "cta", "text": "Le plan de sortie gratuit de Spotlift calcule ces dates à partir de ton jour de sortie, dont la limite du pitch à J-7, et t'envoie un rappel par email avant chaque échéance. Il ne te promet pas de placement : il t'évite juste de rater une étape." }
+  ],
+  "sources": [
+    { "titre": "Spotify for Artists : faire apparaître un titre dans le Radar des sorties", "url": "https://support.spotify.com/fr/artists/article/getting-music-on-release-radar/" },
+    { "titre": "Spotify for Artists : Getting music on Release Radar", "url": "https://support.spotify.com/artists/article/getting-music-on-release-radar/" },
+    { "titre": "Spotify for Artists : types de playlists Spotify", "url": "https://support.spotify.com/be-fr/artists/article/types-of-spotify-playlists/" }
+  ]
+}
