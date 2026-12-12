@@ -76,7 +76,7 @@ function Background({ label, artist, track, week }: { label: string; artist: str
       <div style={{ marginTop: 230, fontSize: 40, color: '#c38be0', letterSpacing: 2 }}>{label}</div>
       <div style={{ marginTop: 10, fontSize: sizeFor(artist, 64), maxWidth: 960, textAlign: 'center' }}>{artist}</div>
       <div style={{ marginTop: 6, fontSize: sizeFor(title, 52), color: '#7ee8ff', maxWidth: 960, textAlign: 'center' }}>{title}</div>
-      <div style={{ position: 'absolute', bottom: 70, fontSize: 32, color: '#aaa' }}>getspotlift.com/spotlift-fm</div>
+      <div style={{ position: 'absolute', bottom: 70, fontSize: 32, color: '#aaa' }}>Toute la sélection sur getspotlift.com/ecouter</div>
     </div>
   );
 }

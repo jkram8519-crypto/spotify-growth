@@ -237,3 +237,17 @@ export function sendFmAdminNotice(artist: string, track: string, releaseDate: st
     cta: { label: 'Voir les candidatures', url: 'https://getspotlift.com/dashboard/spotlift-fm' },
   });
 }
+
+// Clip du jour à poster sur les réseaux Spotlift / J.K. RAM : vidéo à télécharger et légende prête à coller.
+export function sendFmDailyClip(artist: string, track: string, caption: string, downloadUrl: string, left: number) {
+  return send('contact.spotlift@gmail.com', {
+    subject: `Clip du jour : ${artist} – « ${track} »`,
+    paragraphs: [
+      `Le clip Spotlift FM à poster aujourd'hui : <b>${esc(artist)}</b>, « ${esc(track)} ».`,
+      'Télécharge la vidéo, colle la légende ci-dessous et poste-la en Reel, sur TikTok et en Short. Pense à mettre getspotlift.com/ecouter dans ta bio.',
+      `<span style="white-space:pre-line;background:#f4f0f7;display:block;padding:12px;border-radius:8px;">${esc(caption)}</span>`,
+    ],
+    cta: { label: 'Télécharger la vidéo', url: downloadUrl },
+    after: [left > 0 ? `Encore ${left} clip${left > 1 ? 's' : ''} en attente pour les prochains jours.` : 'C\'était le dernier clip en attente : les prochains arriveront avec la prochaine émission.', 'Le lien de téléchargement reste valable 7 jours.'],
+  });
+}

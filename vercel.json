@@ -19,6 +19,10 @@
     {
       "path": "/api/course-sequence",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/fm-daily-clip",
+      "schedule": "0 16 * * *"
     }
   ]
 }

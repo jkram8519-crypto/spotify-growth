@@ -83,3 +83,21 @@ Ce que l'artiste dit de son titre : « ${s.description} »
 - N'invente aucun fait (pas de chiffres, de collaborations, de récompenses). Pas d'emoji, pas de guillemets autour du texte, pas d'anglicismes inutiles.
 Réponds uniquement avec le texte à lire.`;
 }
+
+// Légende du clip publié sur les comptes Spotlift / J.K. RAM (un clip par jour), avec le lien vers la page Écouter.
+const GENRE_TAGS: Record<string, string> = {
+  'Électro / EDM': '#electro', 'Rap / Hip-hop': '#rapfr', 'Pop': '#popfrancaise', 'R&B / Soul': '#rnbfr', 'Rock': '#rockfr',
+  'Afro': '#afro', 'Lo-fi / Chill': '#lofi', 'Chanson française': '#chansonfrancaise', 'Reggae / Dancehall': '#reggae',
+  'Métal': '#metal', 'Jazz': '#jazz',
+};
+
+export function fmSocialCaption(s: { artist: string; track: string; genre: string | null; week: string }): string {
+  const tags = ['#SpotliftFM', '#musiqueindependante', '#nouveautemusicale', GENRE_TAGS[s.genre || ''] || ''].filter(Boolean).join(' ');
+  return [
+    `📻 Spotlift FM · sélection du ${fmShowLabel(s.week)}`,
+    `« ${s.track} » de ${s.artist}`,
+    'Choisi à la main, sans algorithme. Tous les styles sont les bienvenus.',
+    '🎧 Toute la sélection à écouter : getspotlift.com/ecouter (lien en bio)',
+    tags,
+  ].join('\n');
+}
