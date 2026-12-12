@@ -44,6 +44,9 @@ export default function SpotliftFmPage() {
           Chaque semaine, je présente 5 à 8 nouveaux titres d&apos;artistes indépendants. Si le tien est retenu, tu reçois une vidéo de ton passage, prête à partager sur tes réseaux. C&apos;est gratuit.
         </p>
         <FmCta />
+        <p style={{ textAlign: 'center', margin: '18px 0 0 0' }}>
+          <Link href="/ecouter" style={{ color: '#1DB954', fontSize: '15px' }}>🎧 Écouter les titres déjà présentés →</Link>
+        </p>
 
         <h2 style={{ fontSize: '24px', margin: '56px 0 20px 0' }}>Comment ça marche</h2>
         <div style={{ display: 'grid', gap: '14px' }}>
@@ -75,7 +78,7 @@ export default function SpotliftFmPage() {
           {[
             ['Rien à payer', 'Proposer ton titre et être retenu sont gratuits, maintenant et plus tard. Tu n\'as pas besoin de passer Pro, et personne ne paie pour être choisi.'],
             ['Ce que tu nous confies', 'Un extrait de 30 secondes, ta pochette, ton nom d\'artiste et deux phrases sur ton titre. Ton morceau entier reste sur ton appareil : seul l\'extrait est envoyé.'],
-            ['Ce que tu autorises', 'La diffusion de l\'extrait, de la pochette et de ton nom dans l\'émission, sur les réseaux de Spotlift et de J.K. RAM, et dans le jeu PIX & BIT. C\'est une autorisation gratuite et non exclusive : tu restes propriétaire de ta musique et tu en fais ce que tu veux ailleurs.'],
+            ['Ce que tu autorises', 'La diffusion de l\'extrait, de la pochette et de ton nom dans l\'émission, sur la page « Écouter » du site Spotlift, sur les réseaux de Spotlift et de J.K. RAM, et dans le jeu PIX & BIT. C\'est une autorisation gratuite et non exclusive : tu restes propriétaire de ta musique et tu en fais ce que tu veux ailleurs.'],
             ['Si tu n\'es pas retenu', 'Ton extrait n\'est publié nulle part. Tu peux proposer ton titre suivant.'],
             ['Si tu changes d\'avis', 'Tu peux demander le retrait à tout moment, en répondant à un email de Spotlift ou en écrivant à contact.spotlift@gmail.com. Je retire alors ta vidéo des comptes de Spotlift, et ton titre du jeu à sa mise à jour suivante. Ce que tu as posté toi-même reste à toi.'],
             ['Ce qu\'on te demande', 'Rien d\'obligatoire. Si tu postes ta vidéo, mentionner Spotlift FM aide l\'émission à grandir, et donc les prochains artistes.'],
