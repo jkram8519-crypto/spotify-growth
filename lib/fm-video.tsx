@@ -119,6 +119,30 @@ async function normalizeExcerpt(ff: (a: string[]) => Promise<unknown>, input: st
   return wavSeconds(await readFile(output));
 }
 
+// Traitement « voix radio » de la présentation enregistrée par l'animateur. La voix reste la sienne :
+// rien ne change sa hauteur, on corrige seulement ce qu'un micro de téléphone abîme.
+// 1. coupe les graves parasites (souffle, vibrations)   2. réduit le bruit de fond
+// 3. retire l'effet « carton » (250 Hz) et ajoute un peu de corps (120 Hz), de présence (3 kHz) et de clarté (10 kHz)
+// 4. adoucit les « s » trop sifflants   5. compresse pour une voix régulière et proche
+// 6. retire les silences du début et de la fin, raccourcit les longues pauses au milieu (plus de rythme)
+// 7. volume final aligné sur l'extrait musical.
+const VOICE_CHAIN = [
+  'highpass=f=90',
+  'afftdn=nr=12:nf=-30:tn=1',
+  'equalizer=f=250:t=q:w=1.2:g=-3',
+  'bass=g=2:f=120:w=0.6',
+  'equalizer=f=3000:t=q:w=1.0:g=3',
+  'treble=g=2:f=10000:w=0.5',
+  'deesser=i=0.4',
+  'acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2',
+  'silenceremove=start_periods=1:start_threshold=-45dB',
+  'areverse',
+  'silenceremove=start_periods=1:start_threshold=-45dB',
+  'areverse',
+  'silenceremove=stop_periods=-1:stop_duration=0.35:stop_threshold=-45dB:stop_silence=0.25',
+  'loudnorm=I=-14:TP=-1.5:LRA=7',
+].join(',');
+
 export async function renderFmVideo(input: FmVideoInput): Promise<{ video: Buffer; seconds: number }> {
   const { dir, f, ff } = await workspace();
   try {
@@ -141,8 +165,7 @@ export async function renderFmVideo(input: FmVideoInput): Promise<{ video: Buffe
     if (input.voice) {
       const raw = f(`voice-raw.${input.voice.ext}`);
       await writeFile(raw, input.voice.data);
-      await ff(['-i', raw, '-t', String(VOICE_MAX_SECONDS), '-af',
-        'highpass=f=80,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-14:TP=-1.5:LRA=11',
+      await ff(['-i', raw, '-t', String(VOICE_MAX_SECONDS), '-af', VOICE_CHAIN,
         '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', f('voice.wav')]);
       voiceSeconds = wavSeconds(await readFile(f('voice.wav')));
     }
