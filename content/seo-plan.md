@@ -18,6 +18,7 @@ Règle : un article = une question précise qu'un artiste tape dans Google, avec
 | 2026-11-24 | deposer-titre-sacem | déposer un titre sacem |
 | 2026-12-01 | distrokid-ou-ditto-comparatif | distrokid ou ditto (comparatif) |
 | 2026-12-08 | release-radar-spotify-artiste | release radar spotify artiste |
+| 2026-12-15 | distrokid-tunecore-cd-baby-comparatif | distrokid ou tunecore (comparatif) |
 
 ## À écrire (prendre le premier non publié, ou un sujet plus porteur trouvé en recherche)
 
@@ -40,7 +41,7 @@ Règle : un article = une question précise qu'un artiste tape dans Google, avec
 ## Comparatifs à écrire (semaines impaires)
 
 1. ~~DistroKid ou Ditto — « distrokid ou ditto »~~ ✅ publié le 2026-12-01 (prix vérifiés sur distrokid.com/pricing et dittomusic.com/fr/pricing)
-1b. TuneCore et CD Baby : à ajouter dans un comparatif dédié — « distrokid ou tunecore » (le 2026-12-01, pages tarifs officielles TuneCore et CD Baby toujours inaccessibles ; seule une page de pré-production TuneCore lisible, non utilisée)
+1b. ~~DistroKid, TuneCore ou CD Baby — « distrokid ou tunecore »~~ ✅ publié le 2026-12-15 (prix vérifiés sur tunecore.com/pricing, aide TuneCore, aide CD Baby ; page DistroKid lue via copie du 14/12)
 2. Alternatives à SubmitHub pour les artistes francophones — « alternative submithub »
 3. un:hurd : prix, fonctionnement et alternatives — « unhurd avis »
 4. Feature.fm ou Linkfire pour ton lien de pré-sauvegarde — « feature fm vs linkfire »
